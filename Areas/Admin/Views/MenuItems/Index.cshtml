@@ -1,0 +1,182 @@
+@model MenuItemListViewModel
+@{
+    bool isAz = AdminL10n.IsAz(Context);
+    ViewData["Title"] = AdminL10n.Pick(isAz, "Menyu təamları", "Menu Items");
+    string deleteConfirmPrefix = AdminL10n.Pick(isAz, "Bu təamı silmək istəyirsiniz:", "Soft-delete");
+    var categoryAzByEn = Model.Categories.ToDictionary(c => c.NameEn, c => c.NameAz, StringComparer.OrdinalIgnoreCase);
+}
+
+@section TopbarActions {
+    <a asp-area="Admin" asp-controller="MenuItems" asp-action="Create" class="btn btn-primary btn-sm">@AdminL10n.Pick(isAz, "+ Yeni təam", "+ New Dish")</a>
+}
+
+<div class="panel">
+    <div class="panel-body">
+        <form method="get" asp-area="Admin" asp-controller="MenuItems" asp-action="Index" class="form-grid" style="align-items:end;">
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="categoryId">@AdminL10n.Pick(isAz, "Kateqoriya", "Category")</label>
+                <select id="categoryId" name="categoryId" class="form-control">
+                    <option value="">@AdminL10n.Pick(isAz, "Bütün kateqoriyalar", "All Categories")</option>
+                    @foreach (AdminMenuCategoryRow cat in Model.Categories)
+                    {
+                        <option value="@cat.Id" selected="@(Model.CategoryId == cat.Id)">@(isAz ? cat.NameAz : cat.NameEn) (@cat.ItemCount)</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="search">@AdminL10n.Pick(isAz, "Axtarış", "Search")</label>
+                <input id="search" name="search" value="@Model.Search" class="form-control" placeholder="@AdminL10n.Pick(isAz, "Ad və ya slug...", "Name or slug...")" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="checkbox-row">
+                    <input type="checkbox" name="showDeleted" value="true" checked="@Model.ShowDeleted" />
+                    <span>@AdminL10n.Pick(isAz, "Silinmişləri də göstər", "Include soft-deleted items")</span>
+                </label>
+            </div>
+            <div class="actions-row">
+                <button type="submit" class="btn btn-primary">@AdminL10n.Pick(isAz, "Filtrlə", "Filter")</button>
+                <a asp-area="Admin" asp-controller="MenuItems" asp-action="Index" class="btn">@AdminL10n.Pick(isAz, "Sıfırla", "Reset")</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <h2 class="panel-title">@AdminL10n.Pick(isAz, "Təamlar", "Dishes") (@Model.Items.Count)</h2>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>@AdminL10n.Pick(isAz, "Şəkil", "Photo")</th>
+                    <th>@AdminL10n.Pick(isAz, "Təam (AZ / EN)", "Dish (EN / AZ)")</th>
+                    <th>@AdminL10n.Pick(isAz, "Kateqoriya", "Category")</th>
+                    <th>@AdminL10n.Pick(isAz, "USD / AZN", "USD / AZN")</th>
+                    <th>@AdminL10n.Pick(isAz, "Pəhriz və Seçimlər", "Tags & Options")</th>
+                    <th>@AdminL10n.Pick(isAz, "Status", "Status")</th>
+                    <th>@AdminL10n.Pick(isAz, "Əməliyyatlar", "Actions")</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Items.Count == 0)
+                {
+                    <tr><td colspan="7" style="color:var(--muted);">@AdminL10n.Pick(isAz, "Seçilmiş filtrlərə uyğun təam tapılmadı.", "No dishes match the selected filters.")</td></tr>
+                }
+                else
+                {
+                    @foreach (AdminMenuItemRow item in Model.Items)
+                    {
+                        <tr>
+                            <td>
+                                @if (string.IsNullOrEmpty(item.ImageUrl))
+                                {
+                                    <div class="dish-thumb" style="display:grid;place-items:center;background:#17110d;color:#f7eee3;font-size:0.65rem;font-weight:700;letter-spacing:0.08em;">BRASA</div>
+                                }
+                                else
+                                {
+                                    <img src="@item.ImageUrl" alt="@(isAz ? item.NameAz : item.NameEn)" class="dish-thumb" loading="lazy" />
+                                }
+                            </td>
+                            <td>
+                                @if (isAz)
+                                {
+                                    <div>
+                                        <strong>@item.NameAz</strong>
+                                        @if (item.IsFeatured)
+                                        {
+                                            <span class="badge badge-fire">Seçilmiş</span>
+                                        }
+                                    </div>
+                                    <div style="font-size:0.82rem;color:var(--muted);">@item.NameEn</div>
+                                }
+                                else
+                                {
+                                    <div>
+                                        <strong>@item.NameEn</strong>
+                                        @if (item.IsFeatured)
+                                        {
+                                            <span class="badge badge-fire">Hero</span>
+                                        }
+                                    </div>
+                                    <div style="font-size:0.82rem;color:var(--muted);">@item.NameAz</div>
+                                }
+                                <div style="font-size:0.75rem;color:var(--muted);"><code>@item.Slug</code> · @item.PrepMinutes @AdminL10n.Pick(isAz, "dəq", "min")</div>
+                            </td>
+                            <td>@(isAz && categoryAzByEn.TryGetValue(item.CategoryNameEn, out string? catAz) ? catAz : item.CategoryNameEn)</td>
+                            <td>
+                                <div>$@item.PriceUsd.ToString("F2")</div>
+                                <div style="font-size:0.82rem;color:var(--muted);">@item.PriceAzn.ToString("F2") &#8380;</div>
+                            </td>
+                            <td>
+                                <div class="actions-row">
+                                    @if (item.DietTags.HasFlag(DietTags.Vegetarian)) { <span class="badge badge-ok">@AdminL10n.Pick(isAz, "Vegetarian", "Veg")</span> }
+                                    @if (item.DietTags.HasFlag(DietTags.Spicy)) { <span class="badge badge-danger">@AdminL10n.Pick(isAz, "Acılı", "Spicy")</span> }
+                                    @if (item.DietTags.HasFlag(DietTags.GlutenFree)) { <span class="badge">@AdminL10n.Pick(isAz, "Qlutensiz", "GF")</span> }
+                                    @if (item.LinkedOptionsCount > 0)
+                                    {
+                                        <span class="badge badge-fire">@item.LinkedOptionsCount @AdminL10n.Pick(isAz, "seçim", "opts")</span>
+                                    }
+                                </div>
+                            </td>
+                            <td>
+                                @if (item.IsDeleted)
+                                {
+                                    <span class="badge badge-danger">@AdminL10n.Pick(isAz, "Silinib", "Deleted")</span>
+                                }
+                                else if (item.IsAvailable)
+                                {
+                                    <span class="badge badge-ok">@AdminL10n.Pick(isAz, "Mövcuddur", "Available")</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-warn">@AdminL10n.Pick(isAz, "Bitib", "Sold Out")</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="actions-row">
+                                    <a asp-area="Admin" asp-controller="MenuItems" asp-action="Edit" asp-route-id="@item.Id"
+                                       class="btn btn-sm">@AdminL10n.Pick(isAz, "Redaktə et", "Edit")</a>
+
+                                    @if (!item.IsDeleted)
+                                    {
+                                        <form asp-area="Admin" asp-controller="MenuItems" asp-action="ToggleAvailability"
+                                              method="post" style="display:inline;">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+                                            <input type="hidden" name="search" value="@Model.Search" />
+                                            <input type="hidden" name="showDeleted" value="@Model.ShowDeleted" />
+                                            <button type="submit" class="btn btn-sm">@(item.IsAvailable ? AdminL10n.Pick(isAz, "Bitmiş et", "Mark Sold Out") : AdminL10n.Pick(isAz, "Mövcud et", "Mark Available"))</button>
+                                        </form>
+
+                                        <form asp-area="Admin" asp-controller="MenuItems" asp-action="SoftDelete"
+                                              method="post" style="display:inline;"
+                                              onsubmit="return confirm('@deleteConfirmPrefix @(isAz ? item.NameAz : item.NameEn)?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+                                            <input type="hidden" name="search" value="@Model.Search" />
+                                            <button type="submit" class="btn btn-sm btn-danger">@AdminL10n.Pick(isAz, "Sil", "Delete")</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-area="Admin" asp-controller="MenuItems" asp-action="Restore"
+                                              method="post" style="display:inline;">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+                                            <input type="hidden" name="search" value="@Model.Search" />
+                                            <button type="submit" class="btn btn-sm btn-primary">@AdminL10n.Pick(isAz, "Bərpa et", "Restore")</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

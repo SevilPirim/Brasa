@@ -1,0 +1,111 @@
+@model AdminGiftCardsViewModel
+@{
+    bool isAz = AdminL10n.IsAz(Context);
+    ViewData["Title"] = AdminL10n.Pick(isAz, "Hədiyyə kartları", "Gift Cards");
+}
+
+<div class="panel">
+    <div class="panel-body">
+        <form method="get" asp-area="Admin" asp-controller="GiftCards" asp-action="Index" class="form-grid" style="align-items:end;">
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="status">@AdminL10n.Pick(isAz, "Status", "Status")</label>
+                <select id="status" name="status" class="form-control">
+                    <option value="">@AdminL10n.Pick(isAz, "Bütün statuslar", "All Statuses")</option>
+                    @foreach (GiftCardStatus st in Enum.GetValues<GiftCardStatus>())
+                    {
+                        <option value="@st" selected="@(Model.Status == st)">@AdminL10n.T(st, isAz)</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="search">@AdminL10n.Pick(isAz, "Axtarış", "Search")</label>
+                <input id="search" name="search" value="@Model.Search" class="form-control" placeholder="@AdminL10n.Pick(isAz, "GC-XXXX-XXXX, sifariş №, alan şəxs...", "GC-XXXX-XXXX, order #, recipient...")" />
+            </div>
+            <div class="actions-row">
+                <button type="submit" class="btn btn-primary">@AdminL10n.Pick(isAz, "Filtrlə", "Filter")</button>
+                <a asp-area="Admin" asp-controller="GiftCards" asp-action="Index" class="btn">@AdminL10n.Pick(isAz, "Sıfırla", "Reset")</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <h2 class="panel-title">@AdminL10n.Pick(isAz, "Buraxılmış hədiyyə kartları", "Issued Gift Cards") (@Model.GiftCards.TotalCount)</h2>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>@AdminL10n.Pick(isAz, "Kod", "Code")</th>
+                    <th>@AdminL10n.Pick(isAz, "Sifariş №", "Order #")</th>
+                    <th>@AdminL10n.Pick(isAz, "İlkin məbləğ (USD / AZN)", "Initial (USD / AZN)")</th>
+                    <th>@AdminL10n.Pick(isAz, "Qalıq balans", "Remaining")</th>
+                    <th>@AdminL10n.Pick(isAz, "Alan şəxs", "Recipient")</th>
+                    <th>@AdminL10n.Pick(isAz, "Status", "Status")</th>
+                    <th>@AdminL10n.Pick(isAz, "Əməliyyatlar", "Actions")</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.GiftCards.Items.Count == 0)
+                {
+                    <tr><td colspan="7" style="color:var(--muted);">@AdminL10n.Pick(isAz, "Hədiyyə kartı tapılmadı.", "No gift cards found.")</td></tr>
+                }
+                else
+                {
+                    @foreach (AdminGiftCardRow gc in Model.GiftCards.Items)
+                    {
+                        <tr>
+                            <td><code><strong>@gc.Code</strong></code></td>
+                            <td>@(gc.OrderNumber ?? "—")</td>
+                            <td>$@gc.InitialAmountUsd.ToString("F2") / @gc.InitialAmountAzn.ToString("F2") &#8380;</td>
+                            <td>$@gc.RemainingBalanceUsd.ToString("F2") / @gc.RemainingBalanceAzn.ToString("F2") &#8380;</td>
+                            <td>
+                                <div>@(gc.RecipientName ?? "—")</div>
+                                @if (!string.IsNullOrWhiteSpace(gc.RecipientEmail))
+                                {
+                                    <div style="font-size:0.78rem;color:var(--muted);">@gc.RecipientEmail</div>
+                                }
+                            </td>
+                            <td>
+                                <span class="badge @(gc.Status == GiftCardStatus.Active ? "badge-ok" : gc.Status == GiftCardStatus.Redeemed ? "badge-fire" : "badge-danger")">
+                                    @AdminL10n.T(gc.Status, isAz)
+                                </span>
+                            </td>
+                            <td>
+                                <form asp-area="Admin" asp-controller="GiftCards" asp-action="UpdateStatus" method="post" class="actions-row">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@gc.Id" />
+                                    <input type="hidden" name="filterStatus" value="@Model.Status" />
+                                    <input type="hidden" name="search" value="@Model.Search" />
+                                    <input type="hidden" name="page" value="@Model.GiftCards.Page" />
+                                    <select name="targetStatus" class="form-control" style="width:135px;padding:0.35rem 0.5rem;font-size:0.82rem;">
+                                        @foreach (GiftCardStatus st in Enum.GetValues<GiftCardStatus>())
+                                        {
+                                            <option value="@st" selected="@(gc.Status == st)">@AdminL10n.T(st, isAz)</option>
+                                        }
+                                    </select>
+                                    <button type="submit" class="btn btn-sm">@AdminL10n.Pick(isAz, "Yenilə", "Update")</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (Model.GiftCards.TotalPages > 1)
+{
+    <div class="actions-row">
+        @for (int p = 1; p <= Model.GiftCards.TotalPages; p++)
+        {
+            <a asp-area="Admin" asp-controller="GiftCards" asp-action="Index"
+               asp-route-status="@Model.Status"
+               asp-route-search="@Model.Search"
+               asp-route-page="@p"
+               class="btn btn-sm @(p == Model.GiftCards.Page ? "btn-primary" : "")">@p</a>
+        }
+    </div>
+}

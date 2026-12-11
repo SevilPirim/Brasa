@@ -1,0 +1,97 @@
+<section id="top" class="hero-section" data-hero-section>
+    <canvas id="hero-fire-canvas" class="hero-canvas" aria-hidden="true"></canvas>
+    <canvas id="hero-plate-canvas" class="hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero-gl-labels" data-hero-gl-labels aria-hidden="true"></div>
+
+    <div class="container hero-grid">
+        <div>
+            <div class="section-kicker" data-i18n="hero.eyebrow">OPEN-FIRE HEARTH · SEASONED WHITE OAK</div>
+            <h1 class="display-heading hero-title" data-i18n="hero.headline">Cooked only by ember, timber, and time.</h1>
+            <p class="hero-subtitle" data-i18n="hero.subtitle">
+                Dry-aged cuts, line-caught coastal fish, and charred seasonal harvests fired over live oak coals.
+            </p>
+
+            <div class="hero-cta-row">
+                <a href="#menu" class="btn btn-fire" data-i18n="hero.ctaMenu">Explore Menu</a>
+                <a href="#reserve" class="btn btn-outline-light" data-i18n="hero.ctaReserve">Reserve a Table</a>
+                <button type="button" class="btn btn-outline-light btn-sm" data-hero-replay data-i18n="hero.replayIntro">Replay Fire Intro</button>
+            </div>
+
+            <div class="hero-pins">
+                <div class="hero-pin" data-hero-pin="0">
+                    <strong data-i18n="hero.pin1Title">450°C White Oak</strong>
+                    <span data-i18n="hero.pin1Sub">Hand-tended live ember bed</span>
+                </div>
+                <div class="hero-pin" data-hero-pin="1">
+                    <strong data-i18n="hero.pin2Title">35-Day Dry Aged</strong>
+                    <span data-i18n="hero.pin2Sub">Rested in smoked sea salt</span>
+                </div>
+                <div class="hero-pin" data-hero-pin="2">
+                    <strong data-i18n="hero.pin3Title">7-Course Counter</strong>
+                    <span data-i18n="hero.pin3Sub">Front-row open hearth dining</span>
+                </div>
+            </div>
+        </div>
+
+        <aside class="hero-stage-card" data-hero-dish-card>
+            <div class="hero-plate-frame" data-i18n-aria-label="hero.plateClickAria">
+                <img id="hero-plate-fallback"
+                     src="https://images.unsplash.com/photo-1546964124-0cce460f38ef?w=900&h=900&q=82&auto=format&fit=crop"
+                     alt="Dry-aged ribeye 400 g" />
+            </div>
+
+            <div class="hero-stage-dock">
+                <div class="hero-dish-tabs" role="tablist" aria-label="Signature Hero Dishes" data-i18n-aria-label="hero.tabsAria">
+                    <button type="button" class="hero-dish-tab active" role="tab" aria-selected="true"
+                            data-hero-dish-tab="ribeye"
+                            data-slug="ribeye"
+                            data-unsplash-id="1546964124-0cce460f38ef"
+                            data-accent="#ff6a1f"
+                            data-crop-x="0.50" data-crop-y="0.50" data-crop-r="0.46">
+                        <span data-i18n="hero.tabs.ribeye">Ribeye</span>
+                    </button>
+                    <button type="button" class="hero-dish-tab" role="tab" aria-selected="false"
+                            data-hero-dish-tab="octopus"
+                            data-slug="octopus"
+                            data-unsplash-id="1535980156496-87fc2cfcb832"
+                            data-accent="#f97316"
+                            data-crop-x="0.52" data-crop-y="0.48" data-crop-r="0.46">
+                        <span data-i18n="hero.tabs.octopus">Octopus</span>
+                    </button>
+                    <button type="button" class="hero-dish-tab" role="tab" aria-selected="false"
+                            data-hero-dish-tab="lobster"
+                            data-slug="lobster"
+                            data-unsplash-id="1593854989775-ae5e4d9e49e9"
+                            data-accent="#fb923c"
+                            data-crop-x="0.50" data-crop-y="0.52" data-crop-r="0.45">
+                        <span data-i18n="hero.tabs.lobster">Lobster</span>
+                    </button>
+                    <button type="button" class="hero-dish-tab" role="tab" aria-selected="false"
+                            data-hero-dish-tab="pizza"
+                            data-slug="pizza"
+                            data-unsplash-id="1592229005296-735b0f6c0722"
+                            data-accent="#ff4f3a"
+                            data-crop-x="0.50" data-crop-y="0.56" data-crop-r="0.45">
+                        <span data-i18n="hero.tabs.pizza">Pizza</span>
+                    </button>
+                </div>
+
+                <div class="hero-dish-meta">
+                    <div>
+                        <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--fire);" data-hero-dish-tag>From the fire</div>
+                        <h2 class="display-heading" style="font-size:1.35rem;margin-top:0.2rem;" data-hero-dish-name>Dry-aged ribeye 400 g</h2>
+                        <p style="margin:0.4rem 0 0;font-size:0.86rem;color:var(--light-muted);" data-hero-dish-desc>
+                            35-day dry-aged prime cut seared over white-hot oak coals.
+                        </p>
+                    </div>
+                    <div class="hero-dish-price" data-hero-dish-price>$48.00</div>
+                </div>
+
+                <div style="margin-top:1rem;display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">
+                    <a href="#menu" class="btn btn-fire btn-sm" style="flex:1;" data-hero-order-btn data-i18n="hero.orderDish">Add to Order</a>
+                    <span style="font-size:0.76rem;color:var(--light-muted);" data-i18n="hero.scrollHint">Scroll to stoke the hearth</span>
+                </div>
+            </div>
+        </aside>
+    </div>
+</section>

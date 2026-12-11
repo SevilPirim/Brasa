@@ -1,0 +1,23 @@
+@{
+    Layout = null;
+    string? requestId = ViewData["RequestId"] as string;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BRASA — Error</title>
+</head>
+<body style="background:#0c0907;color:#f7eee3;font-family:system-ui,sans-serif;margin:0;padding:2rem;">
+    <main>
+        <h1>Something went wrong</h1>
+        <p>An error occurred while processing your request.</p>
+        @if (!string.IsNullOrWhiteSpace(requestId))
+        {
+            <p><code>Request ID: @requestId</code></p>
+        }
+        <p><a href="/" style="color:#ff6a1f;">Return home</a></p>
+    </main>
+</body>
+</html>

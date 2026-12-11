@@ -1,0 +1,212 @@
+@model AdminReservationsViewModel
+@{
+    bool isAz = AdminL10n.IsAz(Context);
+    ViewData["Title"] = AdminL10n.Pick(isAz, "Rezervasiyalar", "Reservations");
+}
+
+<div class="panel">
+    <div class="panel-body">
+        <form method="get" asp-area="Admin" asp-controller="Reservations" asp-action="Index" class="form-grid" style="align-items:end;">
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="date">@AdminL10n.Pick(isAz, "Tarix", "Date")</label>
+                <input id="date" name="date" type="date" value="@Model.Date.ToString("yyyy-MM-dd")" class="form-control" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="area">@AdminL10n.Pick(isAz, "Bölmə", "Area")</label>
+                <select id="area" name="area" class="form-control">
+                    <option value="">@AdminL10n.Pick(isAz, "Bütün bölmələr", "All Areas")</option>
+                    @foreach (DiningArea a in Enum.GetValues<DiningArea>())
+                    {
+                        <option value="@a" selected="@(Model.Area == a)">@AdminL10n.T(a, isAz)</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="status">@AdminL10n.Pick(isAz, "Status", "Status")</label>
+                <select id="status" name="status" class="form-control">
+                    <option value="">@AdminL10n.Pick(isAz, "Bütün statuslar", "All Statuses")</option>
+                    @foreach (ReservationStatus s in Enum.GetValues<ReservationStatus>())
+                    {
+                        <option value="@s" selected="@(Model.Status == s)">@AdminL10n.T(s, isAz)</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="search">@AdminL10n.Pick(isAz, "Axtarış", "Search")</label>
+                <input id="search" name="search" value="@Model.Search" class="form-control" placeholder="@AdminL10n.Pick(isAz, "Kod, qonaq, əlaqə...", "Code, guest, contact...")" />
+            </div>
+            <div class="actions-row">
+                <button type="submit" class="btn btn-primary">@AdminL10n.Pick(isAz, "Tətbiq et", "Apply")</button>
+                <a asp-area="Admin" asp-controller="Reservations" asp-action="Index" class="btn">@AdminL10n.Pick(isAz, "Bu gün", "Today")</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <h2 class="panel-title">@AdminL10n.Pick(isAz, "Günün zal cədvəli", "Day Floor Grid") — @AdminL10n.FormatDate(Model.Date, "dddd, dd MMM yyyy", "dddd, MMM dd yyyy", isAz)</h2>
+        <span class="badge badge-fire">@Model.DayGrid.Count @AdminL10n.Pick(isAz, "masa", "table(s)")</span>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>@AdminL10n.Pick(isAz, "Masa", "Table")</th>
+                    @foreach (string slot in Model.TimeSlots)
+                    {
+                        <th>@slot</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (ReservationGridRow row in Model.DayGrid)
+                {
+                    <tr>
+                        <td>
+                            <strong>@row.TableCode</strong>
+                            <div style="font-size:0.75rem;color:var(--muted);">@AdminL10n.T(row.Area, isAz) · @row.Capacity @AdminL10n.Pick(isAz, "nəfərlik", "seats")</div>
+                        </td>
+                        @foreach (ReservationGridCell cell in row.Cells)
+                        {
+                            <td>
+                                @if (cell.ReservationId.HasValue)
+                                {
+                                    <span class="badge @(cell.Status == ReservationStatus.Seated ? "badge-ok" : "badge-fire")"
+                                          title="@cell.GuestName (@cell.Guests)">
+                                        @cell.ReservationCode · @cell.Guests&#8201;@(isAz ? "n" : "p")
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span style="color:var(--muted);font-size:0.76rem;">—</span>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <h2 class="panel-title">@AdminL10n.Pick(isAz, "Rezervasiyalar siyahısı", "Reservations List") (@Model.Reservations.TotalCount)</h2>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>@AdminL10n.Pick(isAz, "Kod / Saat", "Code / Slot")</th>
+                    <th>@AdminL10n.Pick(isAz, "Qonaq", "Guest")</th>
+                    <th>@AdminL10n.Pick(isAz, "Say və Bölmə", "Party & Area")</th>
+                    <th>@AdminL10n.Pick(isAz, "Masa təyinatı", "Table Reassignment")</th>
+                    <th>@AdminL10n.Pick(isAz, "Status", "Status")</th>
+                    <th>@AdminL10n.Pick(isAz, "Əməliyyatlar", "Actions")</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Reservations.Items.Count == 0)
+                {
+                    <tr><td colspan="6" style="color:var(--muted);">@AdminL10n.Pick(isAz, "Seçilmiş filtrlərə uyğun rezervasiya tapılmadı.", "No reservations found for the selected filters.")</td></tr>
+                }
+                else
+                {
+                    @foreach (AdminReservationRow r in Model.Reservations.Items)
+                    {
+                        <tr>
+                            <td>
+                                <div><strong>@r.Code</strong></div>
+                                <div style="font-size:0.84rem;">@r.FormattedTimeSlot</div>
+                                <div style="font-size:0.74rem;color:var(--muted);">@r.Date.ToString("yyyy-MM-dd")</div>
+                            </td>
+                            <td>
+                                <div><strong>@r.GuestName</strong></div>
+                                <div style="font-size:0.82rem;color:var(--muted);">@r.Contact</div>
+                                @if (!string.IsNullOrWhiteSpace(r.Occasion))
+                                {
+                                    <div style="font-size:0.76rem;color:var(--fire);">@AdminL10n.Pick(isAz, "Səbəb", "Occasion"): @r.Occasion</div>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(r.Requests))
+                                {
+                                    <div style="font-size:0.76rem;color:var(--muted);">@AdminL10n.Pick(isAz, "Qeyd", "Note"): @r.Requests</div>
+                                }
+                            </td>
+                            <td>
+                                <div>@r.Guests @AdminL10n.Pick(isAz, "qonaq", "guest(s)") · @AdminL10n.T(r.Area, isAz)</div>
+                                @if (r.IsPrivateDining) { <span class="badge badge-warn">@AdminL10n.Pick(isAz, "Özəl 9+", "Private 9+")</span> }
+                                @if (r.IsCounterTasting) { <span class="badge badge-fire">@AdminL10n.Pick(isAz, "Dadım", "Tasting") @r.FormattedTastingPrice</span> }
+                            </td>
+                            <td>
+                                <form asp-area="Admin" asp-controller="Reservations" asp-action="ReassignTable" method="post"
+                                      class="actions-row" style="gap:0.35rem;">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@r.Id" />
+                                    <input type="hidden" name="date" value="@Model.Date.ToString("yyyy-MM-dd")" />
+                                    <input type="hidden" name="area" value="@Model.Area" />
+                                    <input type="hidden" name="filterStatus" value="@Model.Status" />
+                                    <input type="hidden" name="search" value="@Model.Search" />
+                                    <input type="hidden" name="page" value="@Model.Reservations.Page" />
+
+                                    <select name="tableId" class="form-control" style="width:145px;padding:0.35rem 0.5rem;font-size:0.82rem;">
+                                        <option value="">@AdminL10n.Pick(isAz, "Təyin olunmayıb", "Unassigned")</option>
+                                        @foreach (AdminTableChoice t in Model.Tables)
+                                        {
+                                            <option value="@t.Id" selected="@(r.TableId == t.Id)">@t.Code (@t.Capacity @(isAz ? "n" : "s"))</option>
+                                        }
+                                    </select>
+                                    <input name="staffNotes" value="@r.StaffNotes" placeholder="@AdminL10n.Pick(isAz, "Heyət qeydi", "Staff notes")"
+                                           class="form-control" style="width:130px;padding:0.35rem 0.5rem;font-size:0.82rem;" />
+                                    <button type="submit" class="btn btn-sm">@AdminL10n.Pick(isAz, "Təyin et", "Assign")</button>
+                                </form>
+                            </td>
+                            <td>
+                                <span class="badge @(r.Status == ReservationStatus.Cancelled || r.Status == ReservationStatus.NoShow ? "badge-danger" : r.Status == ReservationStatus.Seated ? "badge-ok" : "badge-fire")">
+                                    @AdminL10n.T(r.Status, isAz)
+                                </span>
+                            </td>
+                            <td>
+                                <div class="actions-row">
+                                    <form asp-area="Admin" asp-controller="Reservations" asp-action="UpdateStatus" method="post" class="actions-row">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@r.Id" />
+                                        <input type="hidden" name="date" value="@Model.Date.ToString("yyyy-MM-dd")" />
+                                        <input type="hidden" name="area" value="@Model.Area" />
+                                        <input type="hidden" name="filterStatus" value="@Model.Status" />
+                                        <input type="hidden" name="search" value="@Model.Search" />
+                                        <input type="hidden" name="page" value="@Model.Reservations.Page" />
+
+                                        <select name="status" class="form-control" style="width:135px;padding:0.35rem 0.5rem;font-size:0.82rem;">
+                                            @foreach (ReservationStatus st in Enum.GetValues<ReservationStatus>())
+                                            {
+                                                <option value="@st" selected="@(r.Status == st)">@AdminL10n.T(st, isAz)</option>
+                                            }
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-primary">@AdminL10n.Pick(isAz, "Saxla", "Save")</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (Model.Reservations.TotalPages > 1)
+{
+    <div class="actions-row">
+        @for (int p = 1; p <= Model.Reservations.TotalPages; p++)
+        {
+            <a asp-area="Admin" asp-controller="Reservations" asp-action="Index"
+               asp-route-date="@Model.Date.ToString("yyyy-MM-dd")"
+               asp-route-area="@Model.Area"
+               asp-route-status="@Model.Status"
+               asp-route-search="@Model.Search"
+               asp-route-page="@p"
+               class="btn btn-sm @(p == Model.Reservations.Page ? "btn-primary" : "")">@p</a>
+        }
+    </div>
+}

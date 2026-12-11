@@ -1,0 +1,213 @@
+@model DashboardViewModel
+@{
+    bool isAz = AdminL10n.IsAz(Context);
+    ViewData["Title"] = AdminL10n.Pick(isAz, "İdarə paneli", "Dashboard");
+}
+
+@section TopbarActions {
+    <a asp-area="Admin" asp-controller="MenuItems" asp-action="Create" class="btn btn-primary btn-sm">@AdminL10n.Pick(isAz, "+ Yeni təam", "+ New Dish")</a>
+    <a asp-area="Admin" asp-controller="About" asp-action="Edit" class="btn btn-sm">@AdminL10n.Pick(isAz, "Haqqımızda CMS", "Edit About CMS")</a>
+}
+
+<section class="kpi-grid">
+    <div class="kpi-card">
+        <span class="kpi-label">@AdminL10n.Pick(isAz, "Bu günkü rezervasiyalar", "Today's Reservations")</span>
+        <span class="kpi-value">@Model.TodayReservationsCount</span>
+        <span class="kpi-sub">@Model.TodayGuestsCount @AdminL10n.Pick(isAz, "qonaq", "guest(s)") · @AdminL10n.FormatDate(Model.TodayDate, "dd MMM", "MMM dd", isAz)</span>
+    </div>
+    <div class="kpi-card">
+        <span class="kpi-label">@AdminL10n.Pick(isAz, "Açıq sifarişlər", "Open Orders")</span>
+        <span class="kpi-value" style="color:var(--fire);">@Model.OpenOrdersCount</span>
+        <span class="kpi-sub">@AdminL10n.Pick(isAz, "Aktiv mətbəx və çatdırılma növbəsi", "Active kitchen & delivery queue")</span>
+    </div>
+    <div class="kpi-card">
+        <span class="kpi-label">@AdminL10n.Pick(isAz, "Gözləyən rəylər", "Pending Reviews")</span>
+        <span class="kpi-value">@Model.PendingReviewsCount</span>
+        <span class="kpi-sub">@AdminL10n.Pick(isAz, "Təsdiq gözləyir", "Awaiting moderation")</span>
+    </div>
+    <div class="kpi-card">
+        <span class="kpi-label">@AdminL10n.Pick(isAz, "Oxunmamış mesajlar", "Unread Messages")</span>
+        <span class="kpi-value">@Model.UnreadMessagesCount</span>
+        <span class="kpi-sub">@AdminL10n.Pick(isAz, "Əlaqə qutusu", "Contact inbox")</span>
+    </div>
+    <div class="kpi-card">
+        <span class="kpi-label">@AdminL10n.Pick(isAz, "Menyu və Abunə", "Menu & Reach")</span>
+        <span class="kpi-value">@Model.ActiveMenuItemsCount</span>
+        <span class="kpi-sub">@Model.ActiveTablesCount @AdminL10n.Pick(isAz, "aktiv masa", "active tables") · @Model.SubscribersCount @AdminL10n.Pick(isAz, "abunəçi", "subscribers")</span>
+    </div>
+</section>
+
+<div class="panel-grid">
+    <section class="panel">
+        <div class="panel-header">
+            <h2 class="panel-title">@AdminL10n.Pick(isAz, "Bu günkü rezervasiyalar", "Today's Reservations") (@Model.TodayReservationsCount)</h2>
+            <span class="badge badge-fire">@Model.TodayDate.ToString("yyyy-MM-dd")</span>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>@AdminL10n.Pick(isAz, "Kod", "Code")</th>
+                        <th>@AdminL10n.Pick(isAz, "Saat", "Time")</th>
+                        <th>@AdminL10n.Pick(isAz, "Qonaq", "Guest")</th>
+                        <th>@AdminL10n.Pick(isAz, "Say", "Party")</th>
+                        <th>@AdminL10n.Pick(isAz, "Masa", "Table")</th>
+                        <th>@AdminL10n.Pick(isAz, "Status", "Status")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.TodayReservations.Count == 0)
+                    {
+                        <tr><td colspan="6" style="color:var(--muted);">@AdminL10n.Pick(isAz, "Bu gün üçün hələ rezervasiya yoxdur.", "No reservations scheduled for today yet.")</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (DashboardReservationItem r in Model.TodayReservations)
+                        {
+                            <tr>
+                                <td><strong>@r.Code</strong></td>
+                                <td>@r.FormattedTimeSlot</td>
+                                <td>
+                                    <div>@r.GuestName</div>
+                                    <div style="font-size:0.78rem;color:var(--muted);">@r.Contact</div>
+                                </td>
+                                <td>
+                                    @r.Guests
+                                    @if (r.IsPrivateDining)
+                                    {
+                                        <span class="badge badge-warn">@AdminL10n.Pick(isAz, "Özəl zal", "Private")</span>
+                                    }
+                                    @if (r.IsCounterTasting)
+                                    {
+                                        <span class="badge badge-fire">@AdminL10n.Pick(isAz, "Dadım", "Tasting")</span>
+                                    }
+                                </td>
+                                <td>@(r.TableCode ?? AdminL10n.T(r.Area, isAz))</td>
+                                <td><span class="badge badge-ok">@AdminL10n.T(r.Status, isAz)</span></td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2 class="panel-title">@AdminL10n.Pick(isAz, "Açıq sifarişlər", "Open Orders") (@Model.OpenOrdersCount)</h2>
+            <span class="badge badge-fire">@AdminL10n.Pick(isAz, "Canlı növbə", "Live Queue")</span>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>@AdminL10n.Pick(isAz, "Sifariş №", "Order #")</th>
+                        <th>@AdminL10n.Pick(isAz, "Müştəri", "Customer")</th>
+                        <th>@AdminL10n.Pick(isAz, "Növ", "Type")</th>
+                        <th>@AdminL10n.Pick(isAz, "Sətir", "Items")</th>
+                        <th>@AdminL10n.Pick(isAz, "Cəm", "Total")</th>
+                        <th>@AdminL10n.Pick(isAz, "Status", "Status")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.OpenOrders.Count == 0)
+                    {
+                        <tr><td colspan="6" style="color:var(--muted);">@AdminL10n.Pick(isAz, "Hazırda açıq sifariş yoxdur.", "No open orders right now.")</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (DashboardOrderItem o in Model.OpenOrders)
+                        {
+                            <tr>
+                                <td><strong>@o.OrderNumber</strong></td>
+                                <td>@o.CustomerName</td>
+                                <td>@AdminL10n.T(o.OrderType, isAz)</td>
+                                <td>@o.ItemCount</td>
+                                <td>@o.FormattedTotal</td>
+                                <td><span class="badge badge-warn">@AdminL10n.T(o.Status, isAz)</span></td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2 class="panel-title">@AdminL10n.Pick(isAz, "Gözləyən rəylər", "Pending Reviews") (@Model.PendingReviewsCount)</h2>
+            <span class="badge badge-warn">@AdminL10n.Pick(isAz, "Moderasiya", "Moderation")</span>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>@AdminL10n.Pick(isAz, "Müəllif", "Author")</th>
+                        <th>@AdminL10n.Pick(isAz, "Qiymət", "Rating")</th>
+                        <th>@AdminL10n.Pick(isAz, "Şərh", "Comment")</th>
+                        <th>@AdminL10n.Pick(isAz, "Ziyarət tarixi", "Visit Date")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.PendingReviews.Count == 0)
+                    {
+                        <tr><td colspan="4" style="color:var(--muted);">@AdminL10n.Pick(isAz, "Bütün rəylər moderasiya edilib.", "All reviews have been moderated.")</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (DashboardReviewItem rev in Model.PendingReviews)
+                        {
+                            <tr>
+                                <td><strong>@rev.AuthorName</strong></td>
+                                <td><span class="badge badge-fire">@rev.Rating &#9733;</span></td>
+                                <td style="max-width:300px;">@rev.Comment</td>
+                                <td>@rev.VisitDate.ToString("yyyy-MM-dd")</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2 class="panel-title">@AdminL10n.Pick(isAz, "Oxunmamış mesajlar", "Unread Messages") (@Model.UnreadMessagesCount)</h2>
+            <span class="badge badge-danger">@AdminL10n.Pick(isAz, "Gələn qutusu", "Inbox")</span>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>@AdminL10n.Pick(isAz, "Göndərən", "From")</th>
+                        <th>@AdminL10n.Pick(isAz, "Mövzu", "Subject")</th>
+                        <th>@AdminL10n.Pick(isAz, "Tarix", "Received")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.UnreadMessages.Count == 0)
+                    {
+                        <tr><td colspan="3" style="color:var(--muted);">@AdminL10n.Pick(isAz, "Oxunmamış əlaqə müraciəti yoxdur.", "No unread contact inquiries.")</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (DashboardMessageItem msg in Model.UnreadMessages)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@msg.Name</strong>
+                                    <div style="font-size:0.78rem;color:var(--muted);">@msg.Contact</div>
+                                </td>
+                                <td>
+                                    <div><strong>@msg.Subject</strong></div>
+                                    <div style="font-size:0.8rem;color:var(--muted);">@msg.MessagePreview</div>
+                                </td>
+                                <td>@AdminL10n.FormatDateTime(msg.CreatedAtUtc, "dd MMM HH:mm", "MMM dd HH:mm", isAz)</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>

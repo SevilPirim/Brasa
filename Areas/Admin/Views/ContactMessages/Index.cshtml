@@ -1,0 +1,125 @@
+@model AdminContactInboxViewModel
+@{
+    bool isAz = AdminL10n.IsAz(Context);
+    ViewData["Title"] = AdminL10n.Pick(isAz, "Gələn mesajlar", "Contact Inbox");
+    string deleteConfirmPrefix = AdminL10n.Pick(isAz, "Bu şəxsin mesajını silmək istəyirsiniz:", "Delete message from");
+}
+
+<div class="panel">
+    <div class="panel-body">
+        <form method="get" asp-area="Admin" asp-controller="ContactMessages" asp-action="Index" class="form-grid" style="align-items:end;">
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="unreadOnly">@AdminL10n.Pick(isAz, "Mesaj vəziyyəti", "Inbox State")</label>
+                <select id="unreadOnly" name="unreadOnly" class="form-control">
+                    <option value="">@AdminL10n.Pick(isAz, "Bütün mesajlar", "All Messages")</option>
+                    <option value="true" selected="@(Model.UnreadOnly == true)">@AdminL10n.Pick(isAz, "Yalnız oxunmamış", "Unread Only") (@Model.UnreadCount)</option>
+                    <option value="false" selected="@(Model.UnreadOnly == false)">@AdminL10n.Pick(isAz, "Yalnız oxunmuş", "Read Only")</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="search">@AdminL10n.Pick(isAz, "Axtarış", "Search")</label>
+                <input id="search" name="search" value="@Model.Search" class="form-control" placeholder="@AdminL10n.Pick(isAz, "Göndərən, mövzu, mətn...", "Sender, subject, message...")" />
+            </div>
+            <div class="actions-row">
+                <button type="submit" class="btn btn-primary">@AdminL10n.Pick(isAz, "Filtrlə", "Filter")</button>
+                <a asp-area="Admin" asp-controller="ContactMessages" asp-action="Index" class="btn">@AdminL10n.Pick(isAz, "Sıfırla", "Reset")</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <h2 class="panel-title">@AdminL10n.Pick(isAz, "Mesajlar", "Messages") (@Model.Messages.TotalCount)</h2>
+        <span class="badge @(Model.UnreadCount > 0 ? "badge-danger" : "badge-ok")">@Model.UnreadCount @AdminL10n.Pick(isAz, "oxunmamış", "unread")</span>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>@AdminL10n.Pick(isAz, "Status", "Status")</th>
+                    <th>@AdminL10n.Pick(isAz, "Göndərən", "Sender")</th>
+                    <th>@AdminL10n.Pick(isAz, "Mövzu və Mesaj", "Subject & Message")</th>
+                    <th>@AdminL10n.Pick(isAz, "Qəbul tarixi", "Received")</th>
+                    <th>@AdminL10n.Pick(isAz, "Əməliyyatlar", "Actions")</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Messages.Items.Count == 0)
+                {
+                    <tr><td colspan="5" style="color:var(--muted);">@AdminL10n.Pick(isAz, "Əlaqə mesajı tapılmadı.", "No contact messages found.")</td></tr>
+                }
+                else
+                {
+                    @foreach (AdminContactMessageRow msg in Model.Messages.Items)
+                    {
+                        <tr>
+                            <td>
+                                @if (!msg.IsRead)
+                                {
+                                    <span class="badge badge-danger">@AdminL10n.Pick(isAz, "Oxunmamış", "Unread")</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-ok">@AdminL10n.Pick(isAz, "Oxunmuş", "Read")</span>
+                                }
+                            </td>
+                            <td>
+                                <div><strong>@msg.Name</strong></div>
+                                <div style="font-size:0.82rem;color:var(--muted);">@msg.Contact</div>
+                                <div style="font-size:0.74rem;color:var(--muted);">@AdminL10n.Pick(isAz, "Dil", "Lang"): @AdminL10n.T(msg.Language, isAz)</div>
+                            </td>
+                            <td style="max-width:440px;">
+                                <div><strong>@msg.Subject</strong></div>
+                                <div style="font-size:0.86rem;color:var(--muted);margin-top:0.25rem;white-space:pre-line;">@msg.Message</div>
+                            </td>
+                            <td>@msg.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>
+                                <div class="actions-row">
+                                    @if (!string.IsNullOrWhiteSpace(msg.MailtoHref))
+                                    {
+                                        <a href="@msg.MailtoHref" class="btn btn-sm btn-primary">@AdminL10n.Pick(isAz, "Cavab yaz", "Reply")</a>
+                                    }
+
+                                    <form asp-area="Admin" asp-controller="ContactMessages" asp-action="SetRead" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@msg.Id" />
+                                        <input type="hidden" name="isRead" value="@(!msg.IsRead ? "true" : "false")" />
+                                        <input type="hidden" name="unreadOnly" value="@Model.UnreadOnly" />
+                                        <input type="hidden" name="search" value="@Model.Search" />
+                                        <input type="hidden" name="page" value="@Model.Messages.Page" />
+                                        <button type="submit" class="btn btn-sm">@(msg.IsRead ? AdminL10n.Pick(isAz, "Oxunmamış et", "Mark Unread") : AdminL10n.Pick(isAz, "Oxunmuş et", "Mark Read"))</button>
+                                    </form>
+
+                                    <form asp-area="Admin" asp-controller="ContactMessages" asp-action="Delete" method="post"
+                                          onsubmit="return confirm('@deleteConfirmPrefix @msg.Name?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@msg.Id" />
+                                        <input type="hidden" name="unreadOnly" value="@Model.UnreadOnly" />
+                                        <input type="hidden" name="search" value="@Model.Search" />
+                                        <input type="hidden" name="page" value="@Model.Messages.Page" />
+                                        <button type="submit" class="btn btn-sm btn-danger">@AdminL10n.Pick(isAz, "Sil", "Delete")</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (Model.Messages.TotalPages > 1)
+{
+    <div class="actions-row">
+        @for (int p = 1; p <= Model.Messages.TotalPages; p++)
+        {
+            <a asp-area="Admin" asp-controller="ContactMessages" asp-action="Index"
+               asp-route-unreadOnly="@Model.UnreadOnly"
+               asp-route-search="@Model.Search"
+               asp-route-page="@p"
+               class="btn btn-sm @(p == Model.Messages.Page ? "btn-primary" : "")">@p</a>
+        }
+    </div>
+}

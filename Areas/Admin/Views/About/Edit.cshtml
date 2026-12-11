@@ -1,0 +1,239 @@
+@model AboutSectionEditViewModel
+@{
+    bool isAz = AdminL10n.IsAz(Context);
+    ViewData["Title"] = AdminL10n.Pick(isAz, "Haqqımızda (CMS)", "About CMS");
+}
+
+<form asp-area="Admin" asp-controller="About" asp-action="Edit" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2 class="panel-title">@AdminL10n.Pick(isAz, "Hekayə, Fəlsəfə və Baş Aşpaz bölməsi (AZ / EN)", "Story, Philosophy & Chef Highlight (EN / AZ)")</h2>
+        </div>
+        <div class="panel-body" data-lang-tabs>
+            <div class="lang-tabs-bar">
+                <button type="button" class="lang-tab-btn @(isAz ? "active" : "")" data-lang-tab="az">Azərbaycan (AZ)</button>
+                <button type="button" class="lang-tab-btn @(!isAz ? "active" : "")" data-lang-tab="en">English (EN)</button>
+            </div>
+
+            <div class="lang-panel @(isAz ? "" : "hidden")" data-lang-panel="az">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label asp-for="TitleAz" class="form-label">Başlıq (AZ)</label>
+                        <input asp-for="TitleAz" class="form-control" />
+                        <span asp-validation-for="TitleAz" class="field-validation-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="SubtitleAz" class="form-label">Alt başlıq (AZ)</label>
+                        <input asp-for="SubtitleAz" class="form-control" />
+                        <span asp-validation-for="SubtitleAz" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label asp-for="StoryParagraph1Az" class="form-label">Hekayə Paraqraf 1 (AZ)</label>
+                    <textarea asp-for="StoryParagraph1Az" rows="3" class="form-control"></textarea>
+                    <span asp-validation-for="StoryParagraph1Az" class="field-validation-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="StoryParagraph2Az" class="form-label">Hekayə Paraqraf 2 (AZ)</label>
+                    <textarea asp-for="StoryParagraph2Az" rows="3" class="form-control"></textarea>
+                    <span asp-validation-for="StoryParagraph2Az" class="field-validation-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="StoryParagraph3Az" class="form-label">Hekayə Paraqraf 3 (AZ)</label>
+                    <textarea asp-for="StoryParagraph3Az" rows="3" class="form-control"></textarea>
+                    <span asp-validation-for="StoryParagraph3Az" class="field-validation-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="PhilosophyAz" class="form-label">Ocaq Fəlsəfəsi (AZ)</label>
+                    <textarea asp-for="PhilosophyAz" rows="2" class="form-control"></textarea>
+                    <span asp-validation-for="PhilosophyAz" class="field-validation-error"></span>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label asp-for="ChefRoleAz" class="form-label">Aşpaz Vəzifəsi (AZ)</label>
+                        <input asp-for="ChefRoleAz" class="form-control" />
+                        <span asp-validation-for="ChefRoleAz" class="field-validation-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="ChefQuoteAz" class="form-label">Aşpaz Sitatı (AZ)</label>
+                        <input asp-for="ChefQuoteAz" class="form-control" />
+                        <span asp-validation-for="ChefQuoteAz" class="field-validation-error"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lang-panel @(!isAz ? "" : "hidden")" data-lang-panel="en">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label asp-for="TitleEn" class="form-label">Headline (EN)</label>
+                        <input asp-for="TitleEn" class="form-control" />
+                        <span asp-validation-for="TitleEn" class="field-validation-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="SubtitleEn" class="form-label">Subtitle (EN)</label>
+                        <input asp-for="SubtitleEn" class="form-control" />
+                        <span asp-validation-for="SubtitleEn" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label asp-for="StoryParagraph1En" class="form-label">Story Paragraph 1 (EN)</label>
+                    <textarea asp-for="StoryParagraph1En" rows="3" class="form-control"></textarea>
+                    <span asp-validation-for="StoryParagraph1En" class="field-validation-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="StoryParagraph2En" class="form-label">Story Paragraph 2 (EN)</label>
+                    <textarea asp-for="StoryParagraph2En" rows="3" class="form-control"></textarea>
+                    <span asp-validation-for="StoryParagraph2En" class="field-validation-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="StoryParagraph3En" class="form-label">Story Paragraph 3 (EN)</label>
+                    <textarea asp-for="StoryParagraph3En" rows="3" class="form-control"></textarea>
+                    <span asp-validation-for="StoryParagraph3En" class="field-validation-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="PhilosophyEn" class="form-label">Fire Philosophy (EN)</label>
+                    <textarea asp-for="PhilosophyEn" rows="2" class="form-control"></textarea>
+                    <span asp-validation-for="PhilosophyEn" class="field-validation-error"></span>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label asp-for="ChefRoleEn" class="form-label">Chef Role (EN)</label>
+                        <input asp-for="ChefRoleEn" class="form-control" />
+                        <span asp-validation-for="ChefRoleEn" class="field-validation-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="ChefQuoteEn" class="form-label">Chef Quote (EN)</label>
+                        <input asp-for="ChefQuoteEn" class="form-control" />
+                        <span asp-validation-for="ChefQuoteEn" class="field-validation-error"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2 class="panel-title">@AdminL10n.Pick(isAz, "Aşpaz adı və redaksiya fotoları", "Chef Name & Editorial Photography")</h2>
+        </div>
+        <div class="panel-body">
+            <div class="form-group">
+                <label asp-for="ChefName" class="form-label">@AdminL10n.Pick(isAz, "Aşpazın tam adı", "Chef Full Name")</label>
+                <input asp-for="ChefName" class="form-control" />
+                <span asp-validation-for="ChefName" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label asp-for="PrimaryImageUrl" class="form-label">@AdminL10n.Pick(isAz, "Əsas şəkil URL-i", "Primary Image URL")</label>
+                    <input asp-for="PrimaryImageUrl" class="form-control" data-image-input="about-primary-preview" />
+                    <span asp-validation-for="PrimaryImageUrl" class="field-validation-error"></span>
+                    <div class="preview-box"><img id="about-primary-preview" class="preview-img" alt="@AdminL10n.Pick(isAz, "Əsas önizləmə", "Primary preview")" /></div>
+                </div>
+                <div class="form-group">
+                    <label asp-for="SecondaryImageUrl" class="form-label">@AdminL10n.Pick(isAz, "İkinci şəkil URL-i", "Secondary Image URL")</label>
+                    <input asp-for="SecondaryImageUrl" class="form-control" data-image-input="about-secondary-preview" />
+                    <span asp-validation-for="SecondaryImageUrl" class="field-validation-error"></span>
+                    <div class="preview-box"><img id="about-secondary-preview" class="preview-img" alt="@AdminL10n.Pick(isAz, "İkinci önizləmə", "Secondary preview")" /></div>
+                </div>
+                <div class="form-group">
+                    <label asp-for="ChefImageUrl" class="form-label">@AdminL10n.Pick(isAz, "Aşpaz portreti URL-i", "Chef Portrait URL")</label>
+                    <input asp-for="ChefImageUrl" class="form-control" data-image-input="about-chef-preview" />
+                    <span asp-validation-for="ChefImageUrl" class="field-validation-error"></span>
+                    <div class="preview-box"><img id="about-chef-preview" class="preview-img" alt="@AdminL10n.Pick(isAz, "Aşpaz önizləməsi", "Chef preview")" /></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2 class="panel-title">@AdminL10n.Pick(isAz, "Əsas göstəricilər", "About Highlight Stats")</h2>
+            <button type="button" class="btn btn-sm btn-primary" data-add-stat>@AdminL10n.Pick(isAz, "+ Göstərici əlavə et", "+ Add Stat")</button>
+        </div>
+        <div class="panel-body" data-stats-container>
+            @for (int i = 0; i < Model.Stats.Count; i++)
+            {
+                <div class="stat-row">
+                    <input type="hidden" name="Stats[@i].Id" value="@Model.Stats[i].Id" data-field="Id" />
+                    <input type="hidden" name="Stats[@i].SortOrder" value="@Model.Stats[i].SortOrder" data-field="SortOrder" />
+                    <div class="stat-row-header">
+                        <span class="badge badge-fire" data-stat-index>#@(i + 1)</span>
+                        <div class="actions-row">
+                            <button type="button" class="btn btn-sm" data-move-up title="@AdminL10n.Pick(isAz, "Yuxarı qaldır", "Move up")">&uarr;</button>
+                            <button type="button" class="btn btn-sm" data-move-down title="@AdminL10n.Pick(isAz, "Aşağı endir", "Move down")">&darr;</button>
+                            <button type="button" class="btn btn-sm btn-danger" data-remove-stat>@AdminL10n.Pick(isAz, "Sil", "Remove")</button>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label class="form-label">@AdminL10n.Pick(isAz, "Dəyər", "Value")</label>
+                            <input name="Stats[@i].Value" value="@Model.Stats[i].Value" data-field="Value" class="form-control" required />
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label class="form-label">@AdminL10n.Pick(isAz, "Başlıq (EN)", "Label (EN)")</label>
+                            <input name="Stats[@i].LabelEn" value="@Model.Stats[i].LabelEn" data-field="LabelEn" class="form-control" required />
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label class="form-label">@AdminL10n.Pick(isAz, "Başlıq (AZ)", "Label (AZ)")</label>
+                            <input name="Stats[@i].LabelAz" value="@Model.Stats[i].LabelAz" data-field="LabelAz" class="form-control" required />
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label class="form-label">@AdminL10n.Pick(isAz, "Vahid (EN)", "Unit (EN)")</label>
+                            <input name="Stats[@i].UnitEn" value="@Model.Stats[i].UnitEn" data-field="UnitEn" class="form-control" />
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label class="form-label">@AdminL10n.Pick(isAz, "Vahid (AZ)", "Unit (AZ)")</label>
+                            <input name="Stats[@i].UnitAz" value="@Model.Stats[i].UnitAz" data-field="UnitAz" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="actions-row">
+        <button type="submit" class="btn btn-primary">@AdminL10n.Pick(isAz, "Haqqımızda CMS-i yadda saxla", "Save About CMS")</button>
+    </div>
+</form>
+
+<template id="about-stat-template">
+    <div class="stat-row">
+        <input type="hidden" value="0" data-field="Id" />
+        <input type="hidden" value="0" data-field="SortOrder" />
+        <div class="stat-row-header">
+            <span class="badge badge-fire" data-stat-index>#</span>
+            <div class="actions-row">
+                <button type="button" class="btn btn-sm" data-move-up title="@AdminL10n.Pick(isAz, "Yuxarı qaldır", "Move up")">&uarr;</button>
+                <button type="button" class="btn btn-sm" data-move-down title="@AdminL10n.Pick(isAz, "Aşağı endir", "Move down")">&darr;</button>
+                <button type="button" class="btn btn-sm btn-danger" data-remove-stat>@AdminL10n.Pick(isAz, "Sil", "Remove")</button>
+            </div>
+        </div>
+        <div class="form-grid">
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">@AdminL10n.Pick(isAz, "Dəyər", "Value")</label>
+                <input data-field="Value" class="form-control" required />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">@AdminL10n.Pick(isAz, "Başlıq (EN)", "Label (EN)")</label>
+                <input data-field="LabelEn" class="form-control" required />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">@AdminL10n.Pick(isAz, "Başlıq (AZ)", "Label (AZ)")</label>
+                <input data-field="LabelAz" class="form-control" required />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">@AdminL10n.Pick(isAz, "Vahid (EN)", "Unit (EN)")</label>
+                <input data-field="UnitEn" class="form-control" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">@AdminL10n.Pick(isAz, "Vahid (AZ)", "Unit (AZ)")</label>
+                <input data-field="UnitAz" class="form-control" />
+            </div>
+        </div>
+    </div>
+</template>

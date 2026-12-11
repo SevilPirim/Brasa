@@ -1,0 +1,252 @@
+/* File: wwwroot/swagger-ui/brasa.css */
+/* BRASA Open-Fire Restaurant API — Dark-Warm Editorial Swagger UI Theme */
+:root {
+  --brasa-ink: #0c0907;
+  --brasa-charcoal: #15100d;
+  --brasa-ember-card: #1d1511;
+  --brasa-ember-elevated: #271c16;
+  --brasa-border: #38281f;
+  --brasa-fire: #ff6a1f;
+  --brasa-fire-glow: rgba(255, 106, 31, 0.22);
+  --brasa-gold: #e5a95c;
+  --brasa-parchment: #f5efe8;
+  --brasa-muted: #b8a89a;
+}
+
+html, body {
+  background-color: var(--brasa-ink) !important;
+  color: var(--brasa-parchment) !important;
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.swagger-ui {
+  color: var(--brasa-parchment);
+  background-color: var(--brasa-ink);
+}
+
+.swagger-ui .topbar {
+  background: linear-gradient(90deg, #0c0907 0%, #1c110b 60%, #26140c 100%) !important;
+  border-bottom: 1px solid var(--brasa-border);
+  padding: 12px 0;
+}
+
+.swagger-ui .topbar .download-url-wrapper .select-label {
+  color: var(--brasa-parchment) !important;
+}
+
+.swagger-ui .topbar .download-url-wrapper select {
+  background-color: var(--brasa-ember-card) !important;
+  color: var(--brasa-parchment) !important;
+  border: 2px solid var(--brasa-fire) !important;
+  border-radius: 6px;
+}
+
+.swagger-ui .topbar a.link svg {
+  filter: drop-shadow(0 0 8px var(--brasa-fire-glow));
+}
+
+.swagger-ui .topbar a.link::after {
+  content: "BRASA · Open-Fire API";
+  margin-left: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--brasa-fire);
+  font-size: 14px;
+}
+
+.swagger-ui .info {
+  background: var(--brasa-charcoal);
+  border: 1px solid var(--brasa-border);
+  border-left: 4px solid var(--brasa-fire);
+  border-radius: 10px;
+  padding: 24px 28px;
+  margin: 24px 0;
+}
+
+.swagger-ui .info .title {
+  color: var(--brasa-parchment) !important;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.swagger-ui .info .title small {
+  background-color: var(--brasa-fire) !important;
+  color: var(--brasa-ink) !important;
+  font-weight: 700;
+}
+
+.swagger-ui .info p,
+.swagger-ui .info li,
+.swagger-ui .info table td,
+.swagger-ui .info table th {
+  color: var(--brasa-parchment) !important;
+}
+
+.swagger-ui .info table {
+  border-collapse: collapse;
+  margin-top: 12px;
+  width: 100%;
+  background: var(--brasa-ember-card);
+  border: 1px solid var(--brasa-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.swagger-ui .info table th {
+  background: var(--brasa-ember-elevated);
+  color: var(--brasa-fire) !important;
+  border-bottom: 1px solid var(--brasa-border);
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.swagger-ui .info table td {
+  border-bottom: 1px solid var(--brasa-border);
+  padding: 8px 12px;
+}
+
+.swagger-ui .scheme-container {
+  background: var(--brasa-charcoal) !important;
+  border-top: 1px solid var(--brasa-border);
+  border-bottom: 1px solid var(--brasa-border);
+  box-shadow: none !important;
+}
+
+.swagger-ui .btn.authorize {
+  color: var(--brasa-fire) !important;
+  border-color: var(--brasa-fire) !important;
+  background-color: rgba(255, 106, 31, 0.08) !important;
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+.swagger-ui .btn.authorize svg {
+  fill: var(--brasa-fire) !important;
+}
+
+.swagger-ui .btn.execute {
+  background-color: var(--brasa-fire) !important;
+  border-color: var(--brasa-fire) !important;
+  color: #0c0907 !important;
+  font-weight: 700;
+}
+
+.swagger-ui .opblock-tag {
+  color: var(--brasa-parchment) !important;
+  border-bottom: 1px solid var(--brasa-border) !important;
+}
+
+.swagger-ui .opblock-tag small {
+  color: var(--brasa-muted) !important;
+}
+
+.swagger-ui .opblock {
+  background: var(--brasa-charcoal) !important;
+  border-color: var(--brasa-border) !important;
+  border-radius: 8px;
+}
+
+.swagger-ui .opblock .opblock-summary-path,
+.swagger-ui .opblock .opblock-summary-description,
+.swagger-ui .opblock-description-wrapper p,
+.swagger-ui .opblock-section-header h4,
+.swagger-ui .parameter__name,
+.swagger-ui .parameter__type,
+.swagger-ui .response-col_status,
+.swagger-ui .response-col_description,
+.swagger-ui table thead tr th,
+.swagger-ui label,
+.swagger-ui .model-title {
+  color: var(--brasa-parchment) !important;
+}
+
+.swagger-ui .opblock-section-header {
+  background: var(--brasa-ember-card) !important;
+  border-bottom: 1px solid var(--brasa-border);
+}
+
+.swagger-ui .opblock.opblock-post {
+  border-color: rgba(255, 106, 31, 0.55) !important;
+  background: rgba(255, 106, 31, 0.05) !important;
+}
+
+.swagger-ui .opblock.opblock-post .opblock-summary-method {
+  background: var(--brasa-fire) !important;
+  color: #0c0907 !important;
+}
+
+.swagger-ui .opblock.opblock-get .opblock-summary-method {
+  background: #2f855a !important;
+}
+
+.swagger-ui .opblock.opblock-put .opblock-summary-method {
+  background: var(--brasa-gold) !important;
+  color: #0c0907 !important;
+}
+
+.swagger-ui .opblock.opblock-delete .opblock-summary-method {
+  background: #c53030 !important;
+}
+
+.swagger-ui input[type="text"],
+.swagger-ui input[type="password"],
+.swagger-ui input[type="search"],
+.swagger-ui textarea,
+.swagger-ui select {
+  background-color: var(--brasa-ember-card) !important;
+  color: var(--brasa-parchment) !important;
+  border: 1px solid var(--brasa-border) !important;
+}
+
+.swagger-ui input:focus,
+.swagger-ui textarea:focus,
+.swagger-ui select:focus {
+  border-color: var(--brasa-fire) !important;
+  outline: none !important;
+  box-shadow: 0 0 0 2px var(--brasa-fire-glow) !important;
+}
+
+.swagger-ui .dialog-ux .modal-ux {
+  background: var(--brasa-charcoal) !important;
+  border: 1px solid var(--brasa-fire) !important;
+  color: var(--brasa-parchment) !important;
+}
+
+.swagger-ui .dialog-ux .modal-ux-header {
+  border-bottom: 1px solid var(--brasa-border) !important;
+}
+
+.swagger-ui .dialog-ux .modal-ux-header h3,
+.swagger-ui .dialog-ux .modal-ux-content p,
+.swagger-ui .dialog-ux .modal-ux-content h4 {
+  color: var(--brasa-parchment) !important;
+}
+
+.swagger-ui section.models {
+  background: var(--brasa-charcoal) !important;
+  border: 1px solid var(--brasa-border) !important;
+  border-radius: 8px;
+}
+
+.swagger-ui section.models h4 {
+  color: var(--brasa-parchment) !important;
+}
+
+.swagger-ui .model-box {
+  background: var(--brasa-ember-card) !important;
+}
+
+.swagger-ui .prop-type {
+  color: var(--brasa-fire) !important;
+}
+
+.swagger-ui .microlight {
+  background: #090604 !important;
+  color: #f4ebe1 !important;
+  border: 1px solid var(--brasa-border);
+  border-radius: 6px;
+}
+
+.swagger-ui .authorization__btn svg {
+  fill: var(--brasa-fire) !important;
+}

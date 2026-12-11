@@ -1,0 +1,93 @@
+@{
+    string lang = AdminL10n.ResolveLang(Context);
+    bool isAz = lang == "az";
+    string title = (ViewData["Title"] as string) ?? AdminL10n.Pick(isAz, "İdarəetmə", "Admin");
+    string displayName = User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value
+        ?? User.Identity?.Name
+        ?? AdminL10n.Pick(isAz, "Admin", "Admin");
+    string role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "Admin";
+    string? successFlash = TempData[AdminControllerBase.SuccessFlashKey] as string;
+    string? errorFlash = TempData[AdminControllerBase.ErrorFlashKey] as string;
+    string currentUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+}
+<!DOCTYPE html>
+<html lang="@lang">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@title — BRASA @(AdminL10n.Pick(isAz, "İdarəetmə", "Admin"))</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body data-admin-lang="@lang">
+    <div class="admin-shell">
+        <div class="sidebar-backdrop" data-sidebar-backdrop></div>
+
+        <aside class="admin-sidebar" data-admin-sidebar>
+            <div class="sidebar-brand">
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="brand-mark">
+                    <span class="brand-ember"></span>
+                    <span>BRASA</span>
+                </a>
+                <span class="brand-tag">@AdminL10n.Pick(isAz, "İdarəetmə", "Admin")</span>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="@AdminL10n.Pick(isAz, "İdarəetmə menyusu", "Admin Navigation")">
+                @await Component.InvokeAsync("AdminSidebarBadges")
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="admin-user-card">
+                    <strong>@displayName</strong>
+                    <span class="admin-user-role">@AdminL10n.Role(role, isAz)</span>
+                </div>
+                <div class="actions-row">
+                    <a href="/" target="_blank" rel="noopener" class="btn btn-sm" style="flex:1;">@AdminL10n.Pick(isAz, "Sayta keç", "Public Site")</a>
+                    <form asp-area="Admin" asp-controller="Auth" asp-action="Logout" method="post" style="flex:1;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-sm btn-danger" style="width:100%;">@AdminL10n.Pick(isAz, "Çıxış", "Sign Out")</button>
+                    </form>
+                </div>
+            </div>
+        </aside>
+
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <div class="topbar-left">
+                    <button type="button" class="menu-toggle-btn" data-sidebar-toggle aria-label="@AdminL10n.Pick(isAz, "Menyunu aç", "Toggle Menu")">&#9776;</button>
+                    <h1 class="page-title">@title</h1>
+                </div>
+                <div class="actions-row">
+                    @await RenderSectionAsync("TopbarActions", required: false)
+                    <div class="admin-lang-switch" role="group" aria-label="@AdminL10n.Pick(isAz, "Dil seçimi", "Language switch")">
+                        <a asp-area="Admin" asp-controller="Auth" asp-action="SetLanguage"
+                           asp-route-lang="az" asp-route-returnUrl="@currentUrl"
+                           class="admin-lang-btn @(isAz ? "active" : "")">AZ</a>
+                        <a asp-area="Admin" asp-controller="Auth" asp-action="SetLanguage"
+                           asp-route-lang="en" asp-route-returnUrl="@currentUrl"
+                           class="admin-lang-btn @(!isAz ? "active" : "")">EN</a>
+                    </div>
+                </div>
+            </header>
+
+            <main class="admin-content">
+                @if (!string.IsNullOrWhiteSpace(successFlash))
+                {
+                    <div class="flash flash-success" role="status">@successFlash</div>
+                }
+                @if (!string.IsNullOrWhiteSpace(errorFlash))
+                {
+                    <div class="flash flash-error" role="alert">@errorFlash</div>
+                }
+
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

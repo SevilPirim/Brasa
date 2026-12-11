@@ -1,0 +1,398 @@
+# File: Docs/Brasa.http
+# BRASA Open-Fire Restaurant API — Ordered End-to-End Walkthrough (VS Code REST Client / Visual Studio / JetBrains Rider)
+# Start the app in Development (`dotnet run`) and adjust @baseUrl / dates as needed.
+
+@baseUrl = http://localhost:5050
+@resDate = 2026-12-10
+@privateLateDate = 2026-12-07
+@visitDate = 2026-12-05
+
+### (0) Health Check
+GET {{baseUrl}}/health
+Accept: application/json
+
+### (a) Register New Customer & Capture Token
+# @name registerCustomer
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "walkthrough.http@example.com",
+  "password": "BrasaGuest#2026",
+  "fullName": "Leyla Əliyeva",
+  "phone": "+994503214567",
+  "language": "En"
+}
+
+###
+@customerToken = {{registerCustomer.response.body.accessToken}}
+
+### (b.1) Browse Azerbaijani Menu & AZN Pricing
+GET {{baseUrl}}/api/menu?lang=az
+Accept: application/json
+
+### (b.2) Add Dry-Aged Ribeye (Id=7), Medium Rare (Id=2), Herb Fries (Id=5), Bone-Marrow Butter (Id=8)
+POST {{baseUrl}}/api/cart/items?lang=en
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "menuItemId": 7,
+  "quantity": 1,
+  "note": "Az duzlu, yaxşı qızarmış qabıq",
+  "donenessOptionId": 2,
+  "sideOptionId": 5,
+  "addOnOptionIds": [8]
+}
+
+### (b.3) Add Default Gift Card Line ($50 / 85 AZN)
+POST {{baseUrl}}/api/cart/gift-card
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "useDefaultAmount": true,
+  "quantity": 1,
+  "note": "Ad günün mübarək!"
+}
+
+### (b.4) Set Delivery + 10% Gratuity
+PUT {{baseUrl}}/api/cart/options
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "orderType": "Delivery",
+  "tipPercent": 10
+}
+
+### (b.5) Get Server-Recalculated Cart Totals
+GET {{baseUrl}}/api/cart
+Authorization: Bearer {{customerToken}}
+
+### (b.6) Checkout Cart -> Order
+# @name checkoutOrder
+POST {{baseUrl}}/api/cart/checkout
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "orderType": "Delivery",
+  "tipPercent": 10,
+  "customerName": "Leyla Əliyeva",
+  "phone": "+994503214567",
+  "address": "44 Neftçilər prospekti, Bakı",
+  "notes": "Qapıda zəng edin",
+  "paymentMethod": "CardOnDelivery"
+}
+
+### (b.7) Inspect Customer Order History
+GET {{baseUrl}}/api/me/orders
+Authorization: Bearer {{customerToken}}
+
+### (c.1) Check Table Availability for 4 Guests
+GET {{baseUrl}}/api/availability?date={{resDate}}&time=19:30&guests=4&area=MainHall
+Accept: application/json
+
+### (c.2) Book 4 Guests as Customer
+# @name createMyRes
+POST {{baseUrl}}/api/me/reservations
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "date": "{{resDate}}",
+  "timeSlot": "19:30",
+  "guests": 4,
+  "area": "MainHall",
+  "isCounterTasting": false,
+  "occasion": "Anniversary",
+  "requests": "Table near the open hearth"
+}
+
+###
+@reservationCode = {{createMyRes.response.body.reservation.code}}
+
+### (c.3) List Customer Reservations
+GET {{baseUrl}}/api/me/reservations?filter=upcoming
+Authorization: Bearer {{customerToken}}
+
+### (c.4) Cancel Customer Reservation
+POST {{baseUrl}}/api/me/reservations/{{reservationCode}}/cancel
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "reason": "Weekend plans postponed."
+}
+
+### (d.1) Customer Posts Review (Pending)
+# @name createReview
+POST {{baseUrl}}/api/me/reviews
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "rating": 5,
+  "comment": "The 40-day dry-aged ribeye with bone-marrow butter and smoky crust was unforgettable.",
+  "visitDate": "{{visitDate}}"
+}
+
+###
+@reviewId = {{createReview.response.body.id}}
+
+### (d.2) Admin Signs In
+# @name loginAdmin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@brasa.test",
+  "password": "Admin#2025"
+}
+
+###
+@adminToken = {{loginAdmin.response.body.accessToken}}
+
+### (d.3) Admin Approves Review
+PUT {{baseUrl}}/api/admin/reviews/{{reviewId}}/approve
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "note": "Verified dining visit"
+}
+
+### (d.4) Admin Posts Official Approved Reply
+POST {{baseUrl}}/api/admin/reviews/{{reviewId}}/official-reply
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "body": "Təşəkkür edirik! Sizi yenidən BRASA-da görməkdən məmnun olarıq."
+}
+
+### (d.5) Secondary Customer (Murad) Logs In
+# @name loginMurad
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "murad@brasa.test",
+  "password": "Customer#2025"
+}
+
+###
+@muradToken = {{loginMurad.response.body.accessToken}}
+
+### (d.6) Murad Replies to Approved Review
+# @name muradReply1
+POST {{baseUrl}}/api/reviews/{{reviewId}}/replies
+Authorization: Bearer {{muradToken}}
+Content-Type: application/json
+
+{
+  "body": "Bone-marrow butter pairing is my favorite on the menu!"
+}
+
+###
+@muradReplyId1 = {{muradReply1.response.body.id}}
+
+### (d.7) Murad Deletes His Own Reply
+DELETE {{baseUrl}}/api/reviews/replies/{{muradReplyId1}}
+Authorization: Bearer {{muradToken}}
+
+### (d.8) Murad Posts Second Reply so Parent Review Owner Can Delete It
+# @name muradReply2
+POST {{baseUrl}}/api/reviews/{{reviewId}}/replies
+Authorization: Bearer {{muradToken}}
+Content-Type: application/json
+
+{
+  "body": "Best open-fire steakhouse in Baku."
+}
+
+###
+@muradReplyId2 = {{muradReply2.response.body.id}}
+
+### (d.9) Original Review Author Deletes Reply Under Her Own Review
+DELETE {{baseUrl}}/api/reviews/replies/{{muradReplyId2}}
+Authorization: Bearer {{customerToken}}
+
+### (e.1) Admin Dashboard Summary & Live Feed (Shows Reserve -> Cancel Events)
+GET {{baseUrl}}/api/admin/dashboard/summary
+Authorization: Bearer {{adminToken}}
+
+###
+GET {{baseUrl}}/api/admin/dashboard/live
+Authorization: Bearer {{adminToken}}
+
+### (e.2) Admin Lists Orders & Advances Latest Order
+# @name adminOrders
+GET {{baseUrl}}/api/admin/orders?page=1&pageSize=5
+Authorization: Bearer {{adminToken}}
+
+###
+@latestOrderId = {{adminOrders.response.body.orders.items[0].id}}
+
+###
+POST {{baseUrl}}/api/admin/orders/{{latestOrderId}}/advance
+Authorization: Bearer {{adminToken}}
+
+### (e.3) Admin Lists Reservations
+GET {{baseUrl}}/api/admin/reservations?page=1&pageSize=10
+Authorization: Bearer {{adminToken}}
+
+### (f.1) SuperAdmin Signs In
+# @name loginSuperAdmin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "superadmin@brasa.test",
+  "password": "SuperAdmin#2025"
+}
+
+###
+@superAdminToken = {{loginSuperAdmin.response.body.accessToken}}
+
+### (f.2) SuperAdmin Creates Admin Account
+# @name createStaffAdmin
+POST {{baseUrl}}/api/superadmin/admins
+Authorization: Bearer {{superAdminToken}}
+Content-Type: application/json
+
+{
+  "email": "walkthrough.manager@brasa.test",
+  "fullName": "Kamran Əliyev",
+  "temporaryPassword": "TempManager#2026",
+  "role": "Admin",
+  "language": "En"
+}
+
+###
+@createdAdminId = {{createStaffAdmin.response.body.id}}
+
+### (f.3) SuperAdmin Switches Role Admin -> Customer
+PUT {{baseUrl}}/api/superadmin/admins/{{createdAdminId}}/role
+Authorization: Bearer {{superAdminToken}}
+Content-Type: application/json
+
+{
+  "role": "Customer"
+}
+
+### (f.4) SuperAdmin Audit Logs Filter
+GET {{baseUrl}}/api/superadmin/audit-logs?action=SuperAdmin&page=1&pageSize=20
+Authorization: Bearer {{superAdminToken}}
+
+### (f.5) SuperAdmin Global Stats Overview
+GET {{baseUrl}}/api/superadmin/stats/overview
+Authorization: Bearer {{superAdminToken}}
+
+### (g.1) Failure: Private Dining (9 guests) Cancelled Inside 24h Window -> 400 ProblemDetails (CANCEL_WINDOW_EXPIRED)
+# @name bookLatePrivate
+POST {{baseUrl}}/api/me/reservations
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "date": "{{privateLateDate}}",
+  "timeSlot": "20:00",
+  "guests": 9,
+  "area": "MainHall",
+  "requests": "Private group dinner"
+}
+
+###
+@latePrivateCode = {{bookLatePrivate.response.body.reservation.code}}
+
+###
+POST {{baseUrl}}/api/me/reservations/{{latePrivateCode}}/cancel
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "reason": "Too late cancellation test"
+}
+
+### (g.2) Failure: Order Below Delivery Minimum ($20 / 35 AZN) -> 400 BadRequest
+POST {{baseUrl}}/api/cart/items
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "menuItemId": 17,
+  "quantity": 1
+}
+
+###
+PUT {{baseUrl}}/api/cart/options
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "orderType": "Delivery",
+  "tipPercent": 0
+}
+
+###
+POST {{baseUrl}}/api/cart/checkout
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "orderType": "Delivery",
+  "tipPercent": 0,
+  "customerName": "Leyla Əliyeva",
+  "phone": "+994503214567",
+  "address": "44 Neftçilər prospekti, Bakı",
+  "paymentMethod": "CashOnDelivery"
+}
+
+### (g.3) Failure: Double Booking Same Table & Slot -> 409 Conflict
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "date": "{{resDate}}",
+  "timeSlot": "20:30",
+  "guests": 2,
+  "area": "MainHall",
+  "tableId": 4,
+  "guestName": "Guest One",
+  "contact": "+994501111111"
+}
+
+###
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "date": "{{resDate}}",
+  "timeSlot": "20:30",
+  "guests": 2,
+  "area": "MainHall",
+  "tableId": 4,
+  "guestName": "Guest Two",
+  "contact": "+994502222222"
+}
+
+### (g.4) Failure: Wrong Role Calling SuperAdmin Endpoint -> 403 Forbidden
+GET {{baseUrl}}/api/superadmin/stats/overview
+Authorization: Bearer {{adminToken}}
+
+### (g.5) Failure: Invalid / Expired Bearer Token -> 401 Unauthorized
+GET {{baseUrl}}/api/me/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiZXhwIjoxNTAwMDAwMDAwfQ.invalid
+
+### (g.6) Failure: Invalid Rating 6 -> 400 BadRequest
+POST {{baseUrl}}/api/me/reviews
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "rating": 6,
+  "comment": "Invalid star rating test payload",
+  "visitDate": "{{visitDate}}"
+}

@@ -1,0 +1,83 @@
+<section id="reviews" class="section-paper">
+    <div class="container">
+        <div class="section-kicker" data-i18n="reviews.kicker">GUEST IMPRESSIONS</div>
+        <h2 class="display-heading" style="font-size:clamp(2rem,4vw,3.15rem);margin-bottom:2rem;" data-i18n="reviews.title">
+            Voices around the table.
+        </h2>
+
+        <div class="reviews-layout">
+            <div>
+                <div class="reviews-summary-card" data-reviews-summary>
+                        <div style="display:flex;align-items:baseline;gap:1rem;margin-bottom:1rem;">
+                            <div class="rating-big" data-reviews-avg>4.8</div>
+                            <div>
+                                <div class="rating-stars-inline" aria-hidden="true">
+                                    @for (int i = 0; i < 5; i++)
+                                    {
+                                        <svg class="star-svg filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9L12 2.5z" /></svg>
+                                    }
+                                </div>
+                                <div style="font-size:0.86rem;color:var(--text-paper-muted);">
+                                    <span data-i18n="reviews.basedOn">based on</span>
+                                    <strong data-reviews-count>0</strong>
+                                    <span data-i18n="reviews.verifiedReviews">approved reviews</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div data-reviews-dist></div>
+
+                        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:1.1rem;" data-reviews-filters>
+                            <button type="button" class="btn btn-outline-paper btn-sm" data-review-rating="" data-i18n="reviews.filterAll">All Stars</button>
+                            <button type="button" class="btn btn-outline-paper btn-sm" data-review-rating="5">5 <svg class="star-svg-xs filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9L12 2.5z" /></svg></button>
+                            <button type="button" class="btn btn-outline-paper btn-sm" data-review-rating="4">4 <svg class="star-svg-xs filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9L12 2.5z" /></svg></button>
+                            <button type="button" class="btn btn-outline-paper btn-sm" data-review-rating="3">3 <svg class="star-svg-xs filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9L12 2.5z" /></svg></button>
+                        </div>
+                </div>
+
+                <div class="reviews-cards-grid" data-reviews-list></div>
+            </div>
+
+            <div class="paper-card">
+                <h3 class="display-heading" style="font-size:1.6rem;margin-bottom:0.35rem;" data-i18n="reviews.formTitle">Share your evening</h3>
+                <p style="margin:0 0 1.25rem;font-size:0.88rem;color:var(--text-paper-muted);" data-i18n="reviews.formNote">
+                    Submitted reviews appear publicly once approved by our team.
+                </p>
+
+                <form id="review-form" novalidate>
+                    <div class="paper-field">
+                        <label for="review-author" data-i18n="reviews.nameLabel">Your Name</label>
+                        <input id="review-author" name="authorName" class="paper-input" required minlength="2" maxlength="100" />
+                    </div>
+
+                    <div class="paper-field">
+                        <label data-i18n="reviews.ratingLabel">Rating</label>
+                        <input type="hidden" id="review-rating-value" name="rating" value="5" />
+                        <div class="star-picker" data-star-picker>
+                            <button type="button" class="star-btn active" data-star="1" aria-label="1 star" data-i18n-aria-label="reviews.starAria1"><svg class="star-svg filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9L12 2.5z" /></svg></button>
+                            <button type="button" class="star-btn active" data-star="2" aria-label="2 stars" data-i18n-aria-label="reviews.starAria2"><svg class="star-svg filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9L12 2.5z" /></svg></button>
+                            <button type="button" class="star-btn active" data-star="3" aria-label="3 stars" data-i18n-aria-label="reviews.starAria3"><svg class="star-svg filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9L12 2.5z" /></svg></button>
+                            <button type="button" class="star-btn active" data-star="4" aria-label="4 stars" data-i18n-aria-label="reviews.starAria4"><svg class="star-svg filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9L12 2.5z" /></svg></button>
+                            <button type="button" class="star-btn active" data-star="5" aria-label="5 stars" data-i18n-aria-label="reviews.starAria5"><svg class="star-svg filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9L12 2.5z" /></svg></button>
+                        </div>
+                    </div>
+
+                    <div class="paper-field">
+                        <label for="review-visit-date" data-i18n="reviews.visitDateLabel">Visit Date</label>
+                        <input id="review-visit-date" name="visitDate" type="date" class="paper-input" />
+                    </div>
+
+                    <div class="paper-field">
+                        <label for="review-comment" data-i18n="reviews.commentLabel">Your Review</label>
+                        <textarea id="review-comment" name="comment" rows="4" class="paper-input" required minlength="5" maxlength="1000"
+                                  data-i18n-placeholder="reviews.commentPlaceholder"
+                                  placeholder="Tell us about the dishes, counter, or atmosphere..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-fire" style="width:100%;" data-i18n="reviews.submitBtn">Submit Review</button>
+                    <div id="review-feedback" aria-live="polite"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,187 @@
+@model AdminOrdersViewModel
+@{
+    bool isAz = AdminL10n.IsAz(Context);
+    ViewData["Title"] = AdminL10n.Pick(isAz, "Sifarişlər", "Orders");
+    string cancelConfirmPrefix = AdminL10n.Pick(isAz, "Sifarişi ləğv etmək istəyirsiniz:", "Cancel order");
+}
+
+<h2 style="margin:0 0 0.9rem;font-size:1.1rem;">@AdminL10n.Pick(isAz, "Canlı mətbəx və çatdırılma lövhəsi", "Live Kitchen & Fulfillment Board")</h2>
+<div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
+    @foreach (OrderStatus colStatus in new[] { OrderStatus.Received, OrderStatus.OnTheFire, OrderStatus.Packed, OrderStatus.OnTheWay })
+    {
+        IReadOnlyList<AdminOrderRow> cards = Model.LiveBoard.TryGetValue(colStatus, out var list)
+            ? list
+            : Array.Empty<AdminOrderRow>();
+
+        <div class="panel" style="margin-bottom:0;">
+            <div class="panel-header">
+                <h3 class="panel-title">@AdminL10n.T(colStatus, isAz)</h3>
+                <span class="badge badge-fire">@cards.Count</span>
+            </div>
+            <div class="panel-body" style="display:flex;flex-direction:column;gap:0.75rem;">
+                @if (cards.Count == 0)
+                {
+                    <div style="color:var(--muted);font-size:0.85rem;">@AdminL10n.Pick(isAz, "Boşdur", "Empty")</div>
+                }
+                else
+                {
+                    @foreach (AdminOrderRow card in cards)
+                    {
+                        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:0.8rem;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+                                <strong>@card.OrderNumber</strong>
+                                <span class="badge">@AdminL10n.T(card.OrderType, isAz) · @card.FormattedTotal</span>
+                            </div>
+                            <div style="font-size:0.86rem;font-weight:600;">@card.CustomerName · @card.CustomerPhone</div>
+                            <div style="font-size:0.8rem;color:var(--muted);margin:0.3rem 0 0.65rem;">@card.ItemsSummary</div>
+                            <div class="actions-row">
+                                @if (card.NextStatus.HasValue)
+                                {
+                                    <form asp-area="Admin" asp-controller="Orders" asp-action="AdvanceStatus" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@card.Id" />
+                                        <input type="hidden" name="status" value="@Model.Status" />
+                                        <input type="hidden" name="orderType" value="@Model.OrderType" />
+                                        <input type="hidden" name="search" value="@Model.Search" />
+                                        <input type="hidden" name="page" value="@Model.Orders.Page" />
+                                        <button type="submit" class="btn btn-sm btn-primary">&rarr; @AdminL10n.T(card.NextStatus.Value, isAz)</button>
+                                    </form>
+                                }
+                                <a asp-area="Admin" asp-controller="Orders" asp-action="PrintTicket" asp-route-id="@card.Id"
+                                   target="_blank" class="btn btn-sm">@AdminL10n.Pick(isAz, "Qəbz", "Ticket")</a>
+                                <form asp-area="Admin" asp-controller="Orders" asp-action="Cancel" method="post"
+                                      onsubmit="return confirm('@cancelConfirmPrefix @card.OrderNumber?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@card.Id" />
+                                    <input type="hidden" name="status" value="@Model.Status" />
+                                    <input type="hidden" name="orderType" value="@Model.OrderType" />
+                                    <input type="hidden" name="search" value="@Model.Search" />
+                                    <input type="hidden" name="page" value="@Model.Orders.Page" />
+                                    <button type="submit" class="btn btn-sm btn-danger">@AdminL10n.Pick(isAz, "Ləğv et", "Cancel")</button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    }
+</div>
+
+<div class="panel" style="margin-top:1.5rem;">
+    <div class="panel-body">
+        <form method="get" asp-area="Admin" asp-controller="Orders" asp-action="Index" class="form-grid" style="align-items:end;">
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="status">@AdminL10n.Pick(isAz, "Status", "Status")</label>
+                <select id="status" name="status" class="form-control">
+                    <option value="">@AdminL10n.Pick(isAz, "Bütün statuslar", "All Statuses")</option>
+                    @foreach (OrderStatus s in Enum.GetValues<OrderStatus>())
+                    {
+                        <option value="@s" selected="@(Model.Status == s)">@AdminL10n.T(s, isAz)</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="orderType">@AdminL10n.Pick(isAz, "Sifariş növü", "Order Type")</label>
+                <select id="orderType" name="orderType" class="form-control">
+                    <option value="">@AdminL10n.Pick(isAz, "Bütün növlər", "All Types")</option>
+                    @foreach (OrderType t in Enum.GetValues<OrderType>())
+                    {
+                        <option value="@t" selected="@(Model.OrderType == t)">@AdminL10n.T(t, isAz)</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="search">@AdminL10n.Pick(isAz, "Axtarış", "Search")</label>
+                <input id="search" name="search" value="@Model.Search" class="form-control" placeholder="@AdminL10n.Pick(isAz, "Sifariş №, müştəri, telefon...", "Order #, customer, phone...")" />
+            </div>
+            <div class="actions-row">
+                <button type="submit" class="btn btn-primary">@AdminL10n.Pick(isAz, "Filtrlə", "Filter")</button>
+                <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="btn">@AdminL10n.Pick(isAz, "Sıfırla", "Reset")</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <h2 class="panel-title">@AdminL10n.Pick(isAz, "Bütün sifarişlər", "All Orders") (@Model.Orders.TotalCount)</h2>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>@AdminL10n.Pick(isAz, "Sifariş №", "Order #")</th>
+                    <th>@AdminL10n.Pick(isAz, "Müştəri", "Customer")</th>
+                    <th>@AdminL10n.Pick(isAz, "Növ", "Type")</th>
+                    <th>@AdminL10n.Pick(isAz, "Məhsullar", "Items")</th>
+                    <th>@AdminL10n.Pick(isAz, "Cəm", "Total")</th>
+                    <th>@AdminL10n.Pick(isAz, "Status", "Status")</th>
+                    <th>@AdminL10n.Pick(isAz, "Əməliyyatlar", "Actions")</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Orders.Items.Count == 0)
+                {
+                    <tr><td colspan="7" style="color:var(--muted);">@AdminL10n.Pick(isAz, "Mövcud filtrlərə uyğun sifariş yoxdur.", "No orders match the current filters.")</td></tr>
+                }
+                else
+                {
+                    @foreach (AdminOrderRow o in Model.Orders.Items)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@o.OrderNumber</strong>
+                                <div style="font-size:0.76rem;color:var(--muted);">@AdminL10n.FormatDateTime(o.CreatedAtUtc, "dd MMM HH:mm", "MMM dd HH:mm", isAz)</div>
+                            </td>
+                            <td>
+                                <div>@o.CustomerName</div>
+                                <div style="font-size:0.8rem;color:var(--muted);">@o.CustomerPhone</div>
+                            </td>
+                            <td>@AdminL10n.T(o.OrderType, isAz)</td>
+                            <td style="max-width:260px;">
+                                <div>@o.ItemCount @AdminL10n.Pick(isAz, "məhsul", "item(s)")</div>
+                                <div style="font-size:0.78rem;color:var(--muted);">@o.ItemsSummary</div>
+                            </td>
+                            <td><strong>@o.FormattedTotal</strong></td>
+                            <td>
+                                <span class="badge @(o.Status == OrderStatus.Cancelled ? "badge-danger" : o.Status is OrderStatus.Delivered or OrderStatus.ReadyForPickup ? "badge-ok" : "badge-warn")">
+                                    @AdminL10n.T(o.Status, isAz)
+                                </span>
+                            </td>
+                            <td>
+                                <div class="actions-row">
+                                    @if (o.NextStatus.HasValue)
+                                    {
+                                        <form asp-area="Admin" asp-controller="Orders" asp-action="AdvanceStatus" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@o.Id" />
+                                            <button type="submit" class="btn btn-sm btn-primary">&rarr; @AdminL10n.T(o.NextStatus.Value, isAz)</button>
+                                        </form>
+                                    }
+                                    <a asp-area="Admin" asp-controller="Orders" asp-action="PrintTicket" asp-route-id="@o.Id"
+                                       target="_blank" class="btn btn-sm">@AdminL10n.Pick(isAz, "Qəbz çap et", "Print Ticket")</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (Model.Orders.TotalPages > 1)
+{
+    <div class="actions-row">
+        @for (int p = 1; p <= Model.Orders.TotalPages; p++)
+        {
+            <a asp-area="Admin" asp-controller="Orders" asp-action="Index"
+               asp-route-status="@Model.Status"
+               asp-route-orderType="@Model.OrderType"
+               asp-route-search="@Model.Search"
+               asp-route-page="@p"
+               class="btn btn-sm @(p == Model.Orders.Page ? "btn-primary" : "")">@p</a>
+        }
+    </div>
+}

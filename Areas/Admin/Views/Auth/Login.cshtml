@@ -1,0 +1,79 @@
+@model AdminLoginViewModel
+@{
+    Layout = null;
+    string lang = AdminL10n.ResolveLang(Context);
+    bool isAz = lang == "az";
+    string? successFlash = TempData[AdminControllerBase.SuccessFlashKey] as string;
+    string currentUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+}
+<!DOCTYPE html>
+<html lang="@lang">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@AdminL10n.Pick(isAz, "Giriş", "Sign In") — BRASA @(AdminL10n.Pick(isAz, "İdarəetmə", "Admin"))</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body class="login-page" data-admin-lang="@lang">
+    <div class="login-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:1.5rem;">
+            <div class="brand-mark">
+                <span class="brand-ember"></span>
+                <span>BRASA</span>
+            </div>
+            <div class="actions-row" style="gap:0.5rem;">
+                <span class="brand-tag">@AdminL10n.Pick(isAz, "İdarəetmə", "Back Office")</span>
+                <div class="admin-lang-switch" role="group" aria-label="@AdminL10n.Pick(isAz, "Dil seçimi", "Language switch")">
+                    <a asp-area="Admin" asp-controller="Auth" asp-action="SetLanguage"
+                       asp-route-lang="az" asp-route-returnUrl="@currentUrl"
+                       class="admin-lang-btn @(isAz ? "active" : "")">AZ</a>
+                    <a asp-area="Admin" asp-controller="Auth" asp-action="SetLanguage"
+                       asp-route-lang="en" asp-route-returnUrl="@currentUrl"
+                       class="admin-lang-btn @(!isAz ? "active" : "")">EN</a>
+                </div>
+            </div>
+        </div>
+
+        <h1 style="margin:0 0 0.35rem;font-size:1.45rem;">@AdminL10n.Pick(isAz, "Administrator Girişi", "Administrator Sign In")</h1>
+        <p style="margin:0 0 1.35rem;color:var(--muted);font-size:0.9rem;">
+            @AdminL10n.Pick(isAz, "Menyu, rezervasiya, sifarişlər və məzmunu idarə etmək üçün hesabınıza daxil olun.", "Enter your credentials to manage menu, reservations, orders, and CMS content.")
+        </p>
+
+        @if (!string.IsNullOrWhiteSpace(successFlash))
+        {
+            <div class="flash flash-success">@successFlash</div>
+        }
+
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+        <form asp-area="Admin" asp-controller="Auth" asp-action="Login" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="ReturnUrl" />
+
+            <div class="form-group">
+                <label asp-for="Username" class="form-label">@AdminL10n.Pick(isAz, "İstifadəçi adı və ya E-poçt", "Username")</label>
+                <input asp-for="Username" class="form-control" autocomplete="username" autofocus />
+                <span asp-validation-for="Username" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Password" class="form-label">@AdminL10n.Pick(isAz, "Parol", "Password")</label>
+                <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="Password" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label class="checkbox-row">
+                    <input asp-for="RememberMe" />
+                    <span>@AdminL10n.Pick(isAz, "8 saat ərzində sistemdə qal", "Keep me signed in for 8 hours")</span>
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;padding:0.7rem 1rem;">@AdminL10n.Pick(isAz, "Daxil ol", "Sign In")</button>
+        </form>
+    </div>
+</body>
+</html>

@@ -1,0 +1,116 @@
+@model RestaurantInfoDto?
+@{
+    string latStr = (Model?.Latitude ?? 40.377670m).ToString("0.000000", System.Globalization.CultureInfo.InvariantCulture);
+    string lngStr = (Model?.Longitude ?? 49.892010m).ToString("0.000000", System.Globalization.CultureInfo.InvariantCulture);
+    string latShort = (Model?.Latitude ?? 40.377670m).ToString("0.0000", System.Globalization.CultureInfo.InvariantCulture);
+    string lngShort = (Model?.Longitude ?? 49.892010m).ToString("0.0000", System.Globalization.CultureInfo.InvariantCulture);
+    int mapZoom = Model?.MapZoom ?? 15;
+}
+<section id="contact" class="section-paper2">
+    <div class="container">
+        <div class="section-kicker" data-i18n="contact.kicker">VISIT &amp; INQUIRIES</div>
+        <h2 class="display-heading" style="font-size:clamp(2rem,4vw,3.15rem);margin-bottom:2rem;" data-i18n="contact.title">
+            Find the hearth or write to us.
+        </h2>
+
+        <div class="contact-grid">
+            <div class="paper-card contact-info-card">
+                <div style="margin-bottom:1.25rem;">
+                    <span class="open-pill" data-contact-open-pill>
+                        <span class="open-dot @(Model?.IsOpenNow == false ? "closed" : "")" data-contact-open-dot></span>
+                        <span data-contact-open-label>@(Model?.OpenStatusLabel ?? "Open now")</span>
+                    </span>
+                </div>
+
+                <div class="contact-details-list">
+                    <div>
+                        <div class="contact-field-kicker" data-i18n="contact.addressLabel">Address</div>
+                        <strong data-contact-address>@(Model?.Address ?? "Foundry Timber Arcade, Pavilion 04")</strong>
+                    </div>
+                    <div>
+                        <div class="contact-field-kicker" data-i18n="contact.hoursLabel">Hours</div>
+                        <strong data-contact-hours>@(Model?.WorkingHours ?? "Open daily 12:00-00:00 (Kitchen closes 23:00)")</strong>
+                    </div>
+                    <div class="contact-channels-row">
+                        <div>
+                            <div class="contact-field-kicker" data-i18n="contact.phoneLabel">Phone</div>
+                            <a data-contact-phone href="tel:@(Model?.Phone ?? "+000000000000")"><strong>@(Model?.Phone ?? "+00 000 000 00 00")</strong></a>
+                        </div>
+                        <div>
+                            <div class="contact-field-kicker" data-i18n="contact.emailLabel">Email</div>
+                            <a data-contact-email href="mailto:@(Model?.Email ?? "reservations@brasa-hearth.example")"><strong>@(Model?.Email ?? "reservations@brasa-hearth.example")</strong></a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="contact-map-box" data-contact-map-box>
+                    <div id="brasa-contact-map"
+                         class="contact-map-canvas"
+                         data-lat="@latStr"
+                         data-lng="@lngStr"
+                         data-zoom="@mapZoom"
+                         role="region"
+                         aria-label="BRASA interactive location map"
+                         data-i18n-aria-label="contact.mapAria">
+                    </div>
+                    <div class="contact-map-toolbar">
+                        <span class="contact-map-coords" data-contact-map-coords>@latShort° N, @lngShort° E</span>
+                        <button type="button"
+                                class="contact-map-recenter"
+                                data-contact-map-recenter
+                                aria-label="Center map on BRASA"
+                                data-i18n-aria-label="contact.recenterMap"
+                                data-i18n="contact.recenterBtn">Center</button>
+                    </div>
+                </div>
+
+                <div class="contact-map-actions">
+                    <a data-contact-map-link
+                       href="https://www.openstreetmap.org/?mlat=@latStr&mlon=@lngStr#map=@mapZoom/@latStr/@lngStr"
+                       target="_blank" rel="noopener"
+                       class="btn btn-outline-paper btn-sm"
+                       data-i18n="contact.openMap">Open Interactive Map</a>
+                    <a data-contact-directions-link
+                       href="https://www.google.com/maps/dir/?api=1&destination=@latStr,@lngStr"
+                       target="_blank" rel="noopener"
+                       class="btn btn-fire btn-sm"
+                       data-i18n="contact.directionsBtn">Get Directions</a>
+                </div>
+            </div>
+
+            <div class="paper-card">
+                <h3 class="display-heading" style="font-size:1.6rem;margin-bottom:1rem;" data-i18n="contact.formTitle">Direct Message</h3>
+
+                <form id="contact-form" novalidate>
+                    <div class="sr-only-honeypot" aria-hidden="true">
+                        <label for="contact-website">Website</label>
+                        <input id="contact-website" name="website" tabindex="-1" autocomplete="off" />
+                    </div>
+
+                    <div class="paper-field">
+                        <label for="contact-name" data-i18n="contact.nameLabel">Full Name</label>
+                        <input id="contact-name" name="name" class="paper-input" required minlength="2" maxlength="120" />
+                    </div>
+
+                    <div class="paper-field">
+                        <label for="contact-channel" data-i18n="contact.contactLabel">Email or Phone</label>
+                        <input id="contact-channel" name="contact" class="paper-input" required minlength="5" maxlength="160" />
+                    </div>
+
+                    <div class="paper-field">
+                        <label for="contact-subject" data-i18n="contact.subjectLabel">Subject</label>
+                        <input id="contact-subject" name="subject" class="paper-input" required minlength="3" maxlength="160" />
+                    </div>
+
+                    <div class="paper-field">
+                        <label for="contact-message" data-i18n="contact.messageLabel">Message</label>
+                        <textarea id="contact-message" name="message" rows="4" class="paper-input" required minlength="10" maxlength="2000"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-fire" style="width:100%;" data-i18n="contact.sendBtn">Send Message</button>
+                    <div id="contact-feedback" aria-live="polite"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>

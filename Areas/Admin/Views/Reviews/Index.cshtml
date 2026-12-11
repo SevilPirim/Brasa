@@ -1,0 +1,168 @@
+@model AdminReviewsViewModel
+@{
+    bool isAz = AdminL10n.IsAz(Context);
+    ViewData["Title"] = AdminL10n.Pick(isAz, "Rəy moderasiyası", "Reviews Moderation");
+    string bulkDeleteConfirm = AdminL10n.Pick(isAz, "Seçilmiş rəyləri silmək istədiyinizə əminsiniz?", "Soft-delete selected reviews?");
+}
+
+<section class="kpi-grid">
+    <div class="kpi-card">
+        <span class="kpi-label">@AdminL10n.Pick(isAz, "Təsdiqlənmiş orta bal", "Approved Average")</span>
+        <span class="kpi-value" style="color:var(--fire);">@Model.Summary.AverageRating.ToString("0.0") &#9733;</span>
+        <span class="kpi-sub">@Model.Summary.TotalCount @AdminL10n.Pick(isAz, "təsdiqlənmiş rəy", "approved review(s)")</span>
+    </div>
+    <div class="kpi-card">
+        <span class="kpi-label">@AdminL10n.Pick(isAz, "Gözləyən növbə", "Pending Queue")</span>
+        <span class="kpi-value">@Model.PendingCount</span>
+        <span class="kpi-sub">@AdminL10n.Pick(isAz, "Təsdiq gözləyir", "Awaiting approval")</span>
+    </div>
+    <div class="kpi-card" style="grid-column: span 2;">
+        <span class="kpi-label">@AdminL10n.Pick(isAz, "Ulduz paylanması (Təsdiqlənmiş)", "Star Distribution (Approved)")</span>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:0.35rem;">
+            @foreach (var bucket in Model.Summary.Distribution)
+            {
+                <span class="badge">@bucket.Stars &#9733;: @bucket.Count (@bucket.Percentage%)</span>
+            }
+        </div>
+    </div>
+</section>
+
+<div class="panel">
+    <div class="panel-body">
+        <form method="get" asp-area="Admin" asp-controller="Reviews" asp-action="Index" class="form-grid" style="align-items:end;">
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="status">@AdminL10n.Pick(isAz, "Status", "Status")</label>
+                <select id="status" name="status" class="form-control">
+                    <option value="">@AdminL10n.Pick(isAz, "Bütün statuslar", "All Statuses")</option>
+                    @foreach (ReviewStatus st in Enum.GetValues<ReviewStatus>())
+                    {
+                        <option value="@st" selected="@(Model.Status == st)">@AdminL10n.T(st, isAz)</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="search">@AdminL10n.Pick(isAz, "Axtarış", "Search")</label>
+                <input id="search" name="search" value="@Model.Search" class="form-control" placeholder="@AdminL10n.Pick(isAz, "Müəllif və ya şərh...", "Author or comment...")" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="checkbox-row">
+                    <input type="checkbox" name="showDeleted" value="true" checked="@Model.ShowDeleted" />
+                    <span>@AdminL10n.Pick(isAz, "Silinmişləri göstər", "Include deleted")</span>
+                </label>
+            </div>
+            <div class="actions-row">
+                <button type="submit" class="btn btn-primary">@AdminL10n.Pick(isAz, "Filtrlə", "Filter")</button>
+                <a asp-area="Admin" asp-controller="Reviews" asp-action="Index" class="btn">@AdminL10n.Pick(isAz, "Sıfırla", "Reset")</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<form asp-area="Admin" asp-controller="Reviews" asp-action="BulkAction" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="filterStatus" value="@Model.Status" />
+    <input type="hidden" name="search" value="@Model.Search" />
+    <input type="hidden" name="showDeleted" value="@Model.ShowDeleted" />
+    <input type="hidden" name="page" value="@Model.Reviews.Page" />
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2 class="panel-title">@AdminL10n.Pick(isAz, "Rəylər", "Reviews") (@Model.Reviews.TotalCount)</h2>
+            <div class="actions-row">
+                <button type="submit" name="bulkAction" value="Approve" class="btn btn-sm btn-primary">@AdminL10n.Pick(isAz, "Toplu Təsdiqlə", "Bulk Approve")</button>
+                <button type="submit" name="bulkAction" value="Reject" class="btn btn-sm">@AdminL10n.Pick(isAz, "Toplu Rədd et", "Bulk Reject")</button>
+                <button type="submit" name="bulkAction" value="Delete" class="btn btn-sm btn-danger"
+                        onclick="return confirm('@bulkDeleteConfirm');">@AdminL10n.Pick(isAz, "Toplu Sil", "Bulk Delete")</button>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width:36px;"><input type="checkbox" data-select-all=".review-bulk-cb" title="@AdminL10n.Pick(isAz, "Hamısını seç", "Select all")" /></th>
+                        <th>@AdminL10n.Pick(isAz, "Qonaq", "Guest")</th>
+                        <th>@AdminL10n.Pick(isAz, "Qiymət", "Rating")</th>
+                        <th>@AdminL10n.Pick(isAz, "Şərh", "Comment")</th>
+                        <th>@AdminL10n.Pick(isAz, "Status", "Status")</th>
+                        <th>@AdminL10n.Pick(isAz, "Fərdi əməliyyatlar", "Single Actions")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Reviews.Items.Count == 0)
+                    {
+                        <tr><td colspan="6" style="color:var(--muted);">@AdminL10n.Pick(isAz, "Rəy tapılmadı.", "No reviews found.")</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (AdminReviewRow r in Model.Reviews.Items)
+                        {
+                            <tr>
+                                <td><input type="checkbox" class="review-bulk-cb" name="selectedIds" value="@r.Id" /></td>
+                                <td>
+                                    <div><strong>@r.AuthorName</strong></div>
+                                    <div style="font-size:0.78rem;color:var(--muted);">@r.VisitDate.ToString("yyyy-MM-dd") · @AdminL10n.T(r.Language, isAz)</div>
+                                    @if (r.IsFeatured) { <span class="badge badge-fire">@AdminL10n.Pick(isAz, "Seçilmiş", "Featured")</span> }
+                                </td>
+                                <td><span class="badge badge-fire">@r.Rating &#9733;</span></td>
+                                <td style="max-width:380px;">
+                                    <div>@r.Comment</div>
+                                    @if (!string.IsNullOrWhiteSpace(r.ModerationNote))
+                                    {
+                                        <div style="font-size:0.76rem;color:var(--muted);">@AdminL10n.Pick(isAz, "Qeyd", "Note"): @r.ModerationNote</div>
+                                    }
+                                </td>
+                                <td>
+                                    @if (r.IsDeleted)
+                                    {
+                                        <span class="badge badge-danger">@AdminL10n.Pick(isAz, "Silinib", "Deleted")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge @(r.Status == ReviewStatus.Approved ? "badge-ok" : r.Status == ReviewStatus.Rejected ? "badge-danger" : "badge-warn")">
+                                            @AdminL10n.T(r.Status, isAz)
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="actions-row">
+                                        @if (!r.IsDeleted)
+                                        {
+                                            <button type="submit" formaction="@Url.Action("Moderate", "Reviews", new { area = "Admin", id = r.Id, targetStatus = ReviewStatus.Approved, filterStatus = Model.Status, search = Model.Search, showDeleted = Model.ShowDeleted, page = Model.Reviews.Page })"
+                                                    class="btn btn-sm btn-primary">@AdminL10n.Pick(isAz, "Təsdiqlə", "Approve")</button>
+                                            <button type="submit" formaction="@Url.Action("Moderate", "Reviews", new { area = "Admin", id = r.Id, targetStatus = ReviewStatus.Rejected, filterStatus = Model.Status, search = Model.Search, showDeleted = Model.ShowDeleted, page = Model.Reviews.Page })"
+                                                    class="btn btn-sm">@AdminL10n.Pick(isAz, "Rədd et", "Reject")</button>
+                                            <button type="submit" formaction="@Url.Action("ToggleFeatured", "Reviews", new { area = "Admin", id = r.Id, filterStatus = Model.Status, search = Model.Search, showDeleted = Model.ShowDeleted, page = Model.Reviews.Page })"
+                                                    class="btn btn-sm">@(r.IsFeatured ? AdminL10n.Pick(isAz, "Çıxar", "Unpin") : AdminL10n.Pick(isAz, "Bərkit", "Pin"))</button>
+                                            <button type="submit" formaction="@Url.Action("SoftDelete", "Reviews", new { area = "Admin", id = r.Id, filterStatus = Model.Status, search = Model.Search, page = Model.Reviews.Page })"
+                                                    class="btn btn-sm btn-danger">@AdminL10n.Pick(isAz, "Sil", "Delete")</button>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit" formaction="@Url.Action("Restore", "Reviews", new { area = "Admin", id = r.Id, filterStatus = Model.Status, search = Model.Search, page = Model.Reviews.Page })"
+                                                    class="btn btn-sm btn-primary">@AdminL10n.Pick(isAz, "Bərpa et", "Restore")</button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</form>
+
+@if (Model.Reviews.TotalPages > 1)
+{
+    <div class="actions-row">
+        @for (int p = 1; p <= Model.Reviews.TotalPages; p++)
+        {
+            <a asp-area="Admin" asp-controller="Reviews" asp-action="Index"
+               asp-route-status="@Model.Status"
+               asp-route-search="@Model.Search"
+               asp-route-showDeleted="@Model.ShowDeleted"
+               asp-route-page="@p"
+               class="btn btn-sm @(p == Model.Reviews.Page ? "btn-primary" : "")">@p</a>
+        }
+    </div>
+}

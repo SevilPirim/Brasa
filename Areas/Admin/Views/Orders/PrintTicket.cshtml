@@ -1,0 +1,87 @@
+@model Brasa.Services.DTOs.OrderDto
+@{
+    Layout = null;
+    string lang = AdminL10n.ResolveLang(Context);
+    bool isAz = lang == "az";
+}
+<!DOCTYPE html>
+<html lang="@lang">
+<head>
+    <meta charset="utf-8" />
+    <title>@AdminL10n.Pick(isAz, "Qəbz", "Ticket") @Model.OrderNumber — BRASA</title>
+    <style>
+        body { font-family: 'Courier New', monospace; background: #fff; color: #111; margin: 0; padding: 1.5rem; }
+        .ticket { max-width: 380px; margin: 0 auto; border: 1px dashed #333; padding: 1.25rem; }
+        h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.14em; text-align: center; }
+        .meta { font-size: 0.85rem; margin: 0.75rem 0; border-top: 1px dashed #666; border-bottom: 1px dashed #666; padding: 0.5rem 0; }
+        .line { margin: 0.55rem 0; font-size: 0.9rem; }
+        .line-head { display: flex; justify-content: space-between; font-weight: bold; }
+        .opts { padding-left: 1rem; font-size: 0.82rem; color: #333; }
+        .totals { border-top: 1px dashed #666; margin-top: 0.85rem; padding-top: 0.55rem; font-size: 0.9rem; }
+        .total-row { display: flex; justify-content: space-between; margin: 0.25rem 0; }
+        .grand { font-weight: bold; font-size: 1.05rem; margin-top: 0.4rem; }
+        .print-actions { text-align: center; margin-bottom: 1rem; }
+        @@media print { .print-actions { display: none; } body { padding: 0; } .ticket { border: none; max-width: 100%; } }
+    </style>
+</head>
+<body>
+    <div class="print-actions">
+        <button type="button" onclick="window.print()">@AdminL10n.Pick(isAz, "Mətbəx qəbzini çap et", "Print Kitchen Ticket")</button>
+    </div>
+
+    <div class="ticket">
+        <h1>BRASA</h1>
+        <div style="text-align:center;font-size:0.82rem;margin-top:0.2rem;">@Model.OrderType · @Model.Status</div>
+
+        <div class="meta">
+            <div><strong>@AdminL10n.Pick(isAz, "Sifariş №:", "Order #:")</strong> @Model.OrderNumber</div>
+            <div><strong>@AdminL10n.Pick(isAz, "Yaradılıb:", "Created:")</strong> @Model.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm") UTC</div>
+            <div><strong>@AdminL10n.Pick(isAz, "Müştəri:", "Customer:")</strong> @Model.CustomerName</div>
+            <div><strong>@AdminL10n.Pick(isAz, "Telefon:", "Phone:")</strong> @Model.CustomerPhone</div>
+            @if (!string.IsNullOrWhiteSpace(Model.DeliveryAddress))
+            {
+                <div><strong>@AdminL10n.Pick(isAz, "Ünvan:", "Address:")</strong> @Model.DeliveryAddress</div>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.DeliveryNotes))
+            {
+                <div><strong>@AdminL10n.Pick(isAz, "Qeydlər:", "Notes:")</strong> @Model.DeliveryNotes</div>
+            }
+        </div>
+
+        @foreach (var item in Model.Items)
+        {
+            <div class="line">
+                <div class="line-head">
+                    <span>@item.Quantity x @(isAz && !string.IsNullOrWhiteSpace(item.NameAz) ? item.NameAz : item.NameEn)</span>
+                    <span>@item.FormattedLineTotal</span>
+                </div>
+                @foreach (var opt in item.Options)
+                {
+                    <div class="opts">+ @opt.Name (@opt.OptionType)</div>
+                }
+                @if (!string.IsNullOrWhiteSpace(item.SpecialInstructions))
+                {
+                    <div class="opts"><em>@AdminL10n.Pick(isAz, "Qeyd:", "Note:") @item.SpecialInstructions</em></div>
+                }
+            </div>
+        }
+
+        @if (Model.GiftCards.Count > 0)
+        {
+            <div class="meta">
+                @foreach (var gc in Model.GiftCards)
+                {
+                    <div><strong>@AdminL10n.Pick(isAz, "Hədiyyə kartı:", "Gift Card:")</strong> @gc.Code (@gc.FormattedInitialAmount)</div>
+                }
+            </div>
+        }
+
+        <div class="totals">
+            <div class="total-row"><span>@AdminL10n.Pick(isAz, "Ara cəm", "Subtotal")</span><span>@Model.FormattedSubtotal</span></div>
+            <div class="total-row"><span>@AdminL10n.Pick(isAz, "Çatdırılma haqqı", "Delivery Fee")</span><span>@Model.FormattedDeliveryFee</span></div>
+            <div class="total-row"><span>@AdminL10n.Pick(isAz, "Bəxşiş", "Tip") (@Model.TipPercent%)</span><span>@Model.FormattedTip</span></div>
+            <div class="total-row grand"><span>@AdminL10n.Pick(isAz, "YEKUN", "TOTAL")</span><span>@Model.FormattedTotal</span></div>
+        </div>
+    </div>
+</body>
+</html>

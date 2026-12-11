@@ -1,0 +1,82 @@
+@model Brasa.Areas.Admin.Components.AdminSidebarBadgesModel
+@{
+    string currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    bool isAz = AdminL10n.IsAz(Context);
+}
+<div>
+    <div class="nav-section-label">@AdminL10n.Pick(isAz, "Əməliyyatlar", "Operations")</div>
+    <div class="nav-list">
+        <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index"
+           class="nav-link @(currentController == "Dashboard" ? "active" : "")">
+            <span>@AdminL10n.Pick(isAz, "İdarə paneli", "Dashboard")</span>
+        </a>
+        <a asp-area="Admin" asp-controller="Reservations" asp-action="Index"
+           class="nav-link @(currentController == "Reservations" ? "active" : "")">
+            <span>@AdminL10n.Pick(isAz, "Rezervasiyalar", "Reservations")</span>
+        </a>
+        <a asp-area="Admin" asp-controller="Orders" asp-action="Index"
+           class="nav-link @(currentController == "Orders" ? "active" : "")">
+            <span>@AdminL10n.Pick(isAz, "Sifarişlər", "Orders")</span>
+            @if (Model.OpenOrdersCount > 0)
+            {
+                <span class="badge badge-fire">@Model.OpenOrdersCount</span>
+            }
+        </a>
+    </div>
+</div>
+
+<div>
+    <div class="nav-section-label">@AdminL10n.Pick(isAz, "Kataloq və Əlaqə", "Catalog & Engagement")</div>
+    <div class="nav-list">
+        <a asp-area="Admin" asp-controller="MenuCategories" asp-action="Index"
+           class="nav-link @(currentController == "MenuCategories" ? "active" : "")">
+            <span>@AdminL10n.Pick(isAz, "Kateqoriyalar", "Menu Categories")</span>
+        </a>
+        <a asp-area="Admin" asp-controller="MenuItems" asp-action="Index"
+           class="nav-link @(currentController == "MenuItems" ? "active" : "")">
+            <span>@AdminL10n.Pick(isAz, "Menyu təamları", "Menu Items")</span>
+        </a>
+        <a asp-area="Admin" asp-controller="Reviews" asp-action="Index"
+           class="nav-link @(currentController == "Reviews" ? "active" : "")">
+            <span>@AdminL10n.Pick(isAz, "Rəylər", "Reviews")</span>
+            @if (Model.PendingReviewsCount > 0)
+            {
+                <span class="badge badge-warn">@Model.PendingReviewsCount</span>
+            }
+        </a>
+        <a asp-area="Admin" asp-controller="ContactMessages" asp-action="Index"
+           class="nav-link @(currentController == "ContactMessages" ? "active" : "")">
+            <span>@AdminL10n.Pick(isAz, "Gələn mesajlar", "Contact Inbox")</span>
+            @if (Model.UnreadMessagesCount > 0)
+            {
+                <span class="badge badge-danger">@Model.UnreadMessagesCount</span>
+            }
+        </a>
+        <a asp-area="Admin" asp-controller="Newsletter" asp-action="Index"
+           class="nav-link @(currentController == "Newsletter" ? "active" : "")">
+            <span>@AdminL10n.Pick(isAz, "Bülleten abunəçiləri", "Newsletter")</span>
+        </a>
+        <a asp-area="Admin" asp-controller="GiftCards" asp-action="Index"
+           class="nav-link @(currentController == "GiftCards" ? "active" : "")">
+            <span>@AdminL10n.Pick(isAz, "Hədiyyə kartları", "Gift Cards")</span>
+        </a>
+    </div>
+</div>
+
+<div>
+    <div class="nav-section-label">@AdminL10n.Pick(isAz, "Məzmun və Ayarlar", "CMS & Settings")</div>
+    <div class="nav-list">
+        <a asp-area="Admin" asp-controller="About" asp-action="Edit"
+           class="nav-link @(currentController == "About" ? "active" : "")">
+            <span>@AdminL10n.Pick(isAz, "Haqqımızda (CMS)", "About CMS")</span>
+        </a>
+        <a asp-area="Admin" asp-controller="RestaurantInfo" asp-action="Edit"
+           class="nav-link @(currentController == "RestaurantInfo" ? "active" : "")">
+            <span>@AdminL10n.Pick(isAz, "Restoran məlumatı", "Restaurant Info")</span>
+        </a>
+        <a asp-area="Admin" asp-controller="Settings" asp-action="Index"
+           class="nav-link @(currentController == "Settings" ? "active" : "")">
+            <span>@AdminL10n.Pick(isAz, "Tətbiq ayarları", "App Settings")</span>
+        </a>
+    </div>
+</div>

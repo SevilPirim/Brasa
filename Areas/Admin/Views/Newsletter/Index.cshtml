@@ -1,0 +1,113 @@
+@model AdminNewsletterViewModel
+@{
+    bool isAz = AdminL10n.IsAz(Context);
+    ViewData["Title"] = AdminL10n.Pick(isAz, "Bülleten abunəçiləri", "Newsletter Subscribers");
+}
+
+@section TopbarActions {
+    <a asp-area="Admin" asp-controller="Newsletter" asp-action="ExportCsv"
+       asp-route-search="@Model.Search" asp-route-language="@Model.Language"
+       class="btn btn-primary btn-sm">@AdminL10n.Pick(isAz, "CSV İxrac et", "Export CSV")</a>
+}
+
+<div class="panel">
+    <div class="panel-body">
+        <form method="get" asp-area="Admin" asp-controller="Newsletter" asp-action="Index" class="form-grid" style="align-items:end;">
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="search">@AdminL10n.Pick(isAz, "Axtarış", "Search")</label>
+                <input id="search" name="search" value="@Model.Search" class="form-control" placeholder="@AdminL10n.Pick(isAz, "E-poçt və ya vauçer kodu...", "Email or voucher code...")" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="language">@AdminL10n.Pick(isAz, "Dil", "Language")</label>
+                <select id="language" name="language" class="form-control">
+                    <option value="">@AdminL10n.Pick(isAz, "Bütün dillər", "All Languages")</option>
+                    @foreach (Language lang in Enum.GetValues<Language>())
+                    {
+                        <option value="@lang" selected="@(Model.Language == lang)">@AdminL10n.T(lang, isAz)</option>
+                    }
+                </select>
+            </div>
+            <div class="actions-row">
+                <button type="submit" class="btn btn-primary">@AdminL10n.Pick(isAz, "Filtrlə", "Filter")</button>
+                <a asp-area="Admin" asp-controller="Newsletter" asp-action="Index" class="btn">@AdminL10n.Pick(isAz, "Sıfırla", "Reset")</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <h2 class="panel-title">@AdminL10n.Pick(isAz, "Abunəçilər", "Subscribers") (@Model.Subscribers.TotalCount)</h2>
+        <span class="badge badge-ok">@Model.ActiveCount @AdminL10n.Pick(isAz, "aktiv cəm", "active total")</span>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>@AdminL10n.Pick(isAz, "E-poçt", "Email")</th>
+                    <th>@AdminL10n.Pick(isAz, "Dil", "Language")</th>
+                    <th>@AdminL10n.Pick(isAz, "Vauçer kodu", "Voucher Code")</th>
+                    <th>@AdminL10n.Pick(isAz, "Pulsuz desert", "Free Dessert")</th>
+                    <th>@AdminL10n.Pick(isAz, "Abunə tarixi", "Subscribed")</th>
+                    <th>@AdminL10n.Pick(isAz, "Əməliyyat", "Action")</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Subscribers.Items.Count == 0)
+                {
+                    <tr><td colspan="6" style="color:var(--muted);">@AdminL10n.Pick(isAz, "Abunəçi tapılmadı.", "No subscribers found.")</td></tr>
+                }
+                else
+                {
+                    @foreach (AdminNewsletterRow sub in Model.Subscribers.Items)
+                    {
+                        <tr>
+                            <td><strong>@sub.Email</strong></td>
+                            <td><span class="badge">@AdminL10n.T(sub.Language, isAz)</span></td>
+                            <td><code>@(sub.FreeDessertCode ?? "—")</code></td>
+                            <td>
+                                @if (!sub.HasFirstVisitFreeDessert)
+                                {
+                                    <span style="color:var(--muted);">@AdminL10n.Pick(isAz, "Yoxdur", "None")</span>
+                                }
+                                else if (sub.FreeDessertRedeemed)
+                                {
+                                    <span class="badge badge-ok">@AdminL10n.Pick(isAz, "İstifadə edilib", "Redeemed")</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-fire">@AdminL10n.Pick(isAz, "Mövcuddur", "Available")</span>
+                                }
+                            </td>
+                            <td>@sub.SubscribedAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>
+                                <form asp-area="Admin" asp-controller="Newsletter" asp-action="ToggleDessertRedeemed" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@sub.Id" />
+                                    <input type="hidden" name="search" value="@Model.Search" />
+                                    <input type="hidden" name="language" value="@Model.Language" />
+                                    <input type="hidden" name="page" value="@Model.Subscribers.Page" />
+                                    <button type="submit" class="btn btn-sm">@(sub.FreeDessertRedeemed ? AdminL10n.Pick(isAz, "Vauçeri sıfırla", "Reset Voucher") : AdminL10n.Pick(isAz, "İstifadə olunmuş et", "Mark Redeemed"))</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (Model.Subscribers.TotalPages > 1)
+{
+    <div class="actions-row">
+        @for (int p = 1; p <= Model.Subscribers.TotalPages; p++)
+        {
+            <a asp-area="Admin" asp-controller="Newsletter" asp-action="Index"
+               asp-route-search="@Model.Search"
+               asp-route-language="@Model.Language"
+               asp-route-page="@p"
+               class="btn btn-sm @(p == Model.Subscribers.Page ? "btn-primary" : "")">@p</a>
+        }
+    </div>
+}

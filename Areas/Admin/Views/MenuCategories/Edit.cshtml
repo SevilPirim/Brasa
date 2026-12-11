@@ -1,0 +1,92 @@
+@model MenuCategoryEditViewModel
+@{
+    bool isAz = AdminL10n.IsAz(Context);
+    bool isNew = Model.Id == 0;
+    ViewData["Title"] = isNew
+        ? AdminL10n.Pick(isAz, "Yeni kateqoriya", "Create Category")
+        : AdminL10n.Pick(isAz, $"Kateqoriyanı redaktə et — {Model.NameAz}", $"Edit Category — {Model.NameEn}");
+}
+
+@section TopbarActions {
+    <a asp-area="Admin" asp-controller="MenuCategories" asp-action="Index" class="btn btn-sm">&larr; @AdminL10n.Pick(isAz, "Kateqoriyalara qayıt", "Back to Categories")</a>
+}
+
+<form asp-area="Admin" asp-controller="MenuCategories" asp-action="@(isNew ? "Create" : "Edit")" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2 class="panel-title">@AdminL10n.Pick(isAz, "İkidilli mətn (AZ / EN)", "Bilingual Copy (EN / AZ)")</h2>
+        </div>
+        <div class="panel-body" data-lang-tabs>
+            <div class="lang-tabs-bar">
+                <button type="button" class="lang-tab-btn @(isAz ? "active" : "")" data-lang-tab="az">Azərbaycan (AZ)</button>
+                <button type="button" class="lang-tab-btn @(!isAz ? "active" : "")" data-lang-tab="en">English (EN)</button>
+            </div>
+
+            <div class="lang-panel @(isAz ? "" : "hidden")" data-lang-panel="az">
+                <div class="form-group">
+                    <label asp-for="NameAz" class="form-label">Ad (AZ)</label>
+                    <input asp-for="NameAz" class="form-control" />
+                    <span asp-validation-for="NameAz" class="field-validation-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="DescriptionAz" class="form-label">Təsvir (AZ)</label>
+                    <textarea asp-for="DescriptionAz" rows="3" class="form-control"></textarea>
+                    <span asp-validation-for="DescriptionAz" class="field-validation-error"></span>
+                </div>
+            </div>
+
+            <div class="lang-panel @(!isAz ? "" : "hidden")" data-lang-panel="en">
+                <div class="form-group">
+                    <label asp-for="NameEn" class="form-label">Name (EN)</label>
+                    <input asp-for="NameEn" class="form-control" />
+                    <span asp-validation-for="NameEn" class="field-validation-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="DescriptionEn" class="form-label">Description (EN)</label>
+                    <textarea asp-for="DescriptionEn" rows="3" class="form-control"></textarea>
+                    <span asp-validation-for="DescriptionEn" class="field-validation-error"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2 class="panel-title">@AdminL10n.Pick(isAz, "Ünvan və görünüş ayarları", "Routing & Display Settings")</h2>
+        </div>
+        <div class="panel-body">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label asp-for="Slug" class="form-label">Slug</label>
+                    <input asp-for="Slug" class="form-control" placeholder="from-the-fire" />
+                    <span asp-validation-for="Slug" class="field-validation-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="IconKey" class="form-label">@AdminL10n.Pick(isAz, "İkon açarı", "Icon Key")</label>
+                    <input asp-for="IconKey" class="form-control" placeholder="hearth-fire" />
+                    <span asp-validation-for="IconKey" class="field-validation-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="SortOrder" class="form-label">@AdminL10n.Pick(isAz, "Sıralama indeksi", "Sort Order")</label>
+                    <input asp-for="SortOrder" type="number" class="form-control" />
+                    <span asp-validation-for="SortOrder" class="field-validation-error"></span>
+                </div>
+            </div>
+
+            <label class="checkbox-row">
+                <input asp-for="IsActive" />
+                <span>@AdminL10n.Pick(isAz, "İctimai menyuda görünsün", "Visible on public menu")</span>
+            </label>
+        </div>
+    </div>
+
+    <div class="actions-row">
+        <button type="submit" class="btn btn-primary">@AdminL10n.Pick(isAz, "Kateqoriyanı yadda saxla", "Save Category")</button>
+        <a asp-area="Admin" asp-controller="MenuCategories" asp-action="Index" class="btn">@AdminL10n.Pick(isAz, "Ləğv et", "Cancel")</a>
+    </div>
+</form>

@@ -1,0 +1,75 @@
+@model IReadOnlyList<AdminMenuCategoryRow>
+@{
+    bool isAz = AdminL10n.IsAz(Context);
+    ViewData["Title"] = AdminL10n.Pick(isAz, "Menyu kateqoriyaları", "Menu Categories");
+}
+
+@section TopbarActions {
+    <a asp-area="Admin" asp-controller="MenuCategories" asp-action="Create" class="btn btn-primary btn-sm">@AdminL10n.Pick(isAz, "+ Yeni kateqoriya", "+ New Category")</a>
+}
+
+<div class="panel">
+    <div class="panel-header">
+        <h2 class="panel-title">@AdminL10n.Pick(isAz, "Kateqoriyalar", "Categories") (@Model.Count)</h2>
+        <a asp-area="Admin" asp-controller="MenuItems" asp-action="Index" class="btn btn-sm">@AdminL10n.Pick(isAz, "Bütün təamlara bax", "View All Dishes")</a>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>@AdminL10n.Pick(isAz, "Sıra", "Order")</th>
+                    <th>@AdminL10n.Pick(isAz, "Slug", "Slug")</th>
+                    <th>@AdminL10n.Pick(isAz, "Ad (AZ / EN)", "Name (EN / AZ)")</th>
+                    <th>@AdminL10n.Pick(isAz, "İkon açarı", "Icon Key")</th>
+                    <th>@AdminL10n.Pick(isAz, "Təamlar", "Dishes")</th>
+                    <th>@AdminL10n.Pick(isAz, "Status", "Status")</th>
+                    <th>@AdminL10n.Pick(isAz, "Əməliyyatlar", "Actions")</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (AdminMenuCategoryRow cat in Model)
+                {
+                    <tr>
+                        <td>@cat.SortOrder</td>
+                        <td><code>@cat.Slug</code></td>
+                        <td>
+                            @if (isAz)
+                            {
+                                <div><strong>@cat.NameAz</strong></div>
+                                <div style="font-size:0.82rem;color:var(--muted);">@cat.NameEn</div>
+                            }
+                            else
+                            {
+                                <div><strong>@cat.NameEn</strong></div>
+                                <div style="font-size:0.82rem;color:var(--muted);">@cat.NameAz</div>
+                            }
+                        </td>
+                        <td><code>@cat.IconKey</code></td>
+                        <td>@cat.ItemCount</td>
+                        <td>
+                            @if (cat.IsActive)
+                            {
+                                <span class="badge badge-ok">@AdminL10n.Pick(isAz, "Aktiv", "Active")</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-danger">@AdminL10n.Pick(isAz, "Gizli", "Hidden")</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="actions-row">
+                                <a asp-area="Admin" asp-controller="MenuCategories" asp-action="Edit" asp-route-id="@cat.Id"
+                                   class="btn btn-sm">@AdminL10n.Pick(isAz, "Redaktə et", "Edit")</a>
+                                <form asp-area="Admin" asp-controller="MenuCategories" asp-action="ToggleActive" asp-route-id="@cat.Id"
+                                      method="post" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm">@(cat.IsActive ? AdminL10n.Pick(isAz, "Gizlət", "Hide") : AdminL10n.Pick(isAz, "Aktiv et", "Activate"))</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

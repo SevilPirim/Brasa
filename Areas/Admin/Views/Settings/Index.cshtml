@@ -1,0 +1,65 @@
+@model AdminAppSettingsViewModel
+@{
+    bool isAz = AdminL10n.IsAz(Context);
+    ViewData["Title"] = AdminL10n.Pick(isAz, "Tətbiq ayarları", "App Settings");
+}
+
+<form asp-area="Admin" asp-controller="Settings" asp-action="Index" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2 class="panel-title">@AdminL10n.Pick(isAz, "Əməliyyat haqları, hədlər və rezervasiya qaydaları", "Operational Fees, Thresholds & Booking Rules")</h2>
+            <button type="submit" class="btn btn-primary btn-sm">@AdminL10n.Pick(isAz, "Bütün ayarları saxla", "Save All Settings")</button>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>@AdminL10n.Pick(isAz, "Açar", "Key")</th>
+                        <th>@AdminL10n.Pick(isAz, "Növ", "Type")</th>
+                        <th>@AdminL10n.Pick(isAz, "Dəyər", "Value")</th>
+                        <th>@AdminL10n.Pick(isAz, "Təsvir (AZ / EN)", "Description (EN / AZ)")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < Model.Settings.Count; i++)
+                    {
+                        <tr>
+                            <td>
+                                <input type="hidden" asp-for="Settings[i].Id" />
+                                <input type="hidden" asp-for="Settings[i].Key" />
+                                <input type="hidden" asp-for="Settings[i].ValueType" />
+                                <input type="hidden" asp-for="Settings[i].DescriptionEn" />
+                                <input type="hidden" asp-for="Settings[i].DescriptionAz" />
+                                <code><strong>@Model.Settings[i].Key</strong></code>
+                            </td>
+                            <td><span class="badge">@Model.Settings[i].ValueType</span></td>
+                            <td style="min-width:190px;">
+                                <input asp-for="Settings[i].Value" class="form-control" />
+                                <span asp-validation-for="Settings[i].Value" class="field-validation-error"></span>
+                            </td>
+                            <td>
+                                @if (isAz)
+                                {
+                                    <div>@Model.Settings[i].DescriptionAz</div>
+                                    <div style="font-size:0.78rem;color:var(--muted);">@Model.Settings[i].DescriptionEn</div>
+                                }
+                                else
+                                {
+                                    <div>@Model.Settings[i].DescriptionEn</div>
+                                    <div style="font-size:0.78rem;color:var(--muted);">@Model.Settings[i].DescriptionAz</div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="actions-row">
+        <button type="submit" class="btn btn-primary">@AdminL10n.Pick(isAz, "Ayarları yadda saxla", "Save Settings")</button>
+    </div>
+</form>

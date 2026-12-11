@@ -1,0 +1,17 @@
+@model RestaurantInfoDto?
+@{
+    ViewData["Title"] = $"{Model?.BrandName ?? "BRASA"} — Open-Fire Dining";
+}
+
+<main id="brasa-main">
+    <partial name="Partials/_Hero" />
+    <partial name="Partials/_Marquee" />
+    <partial name="Partials/_FireToPlate" />
+    <partial name="Partials/_MenuSection" />
+    <partial name="Partials/_AboutSection" />
+    <partial name="Partials/_ChefsCounter" />
+    <partial name="Partials/_ReserveSection" />
+    <partial name="Partials/_ReviewsSection" />
+    <partial name="Partials/_CtaSection" />
+    <partial name="Partials/_ContactSection" model="Model" />
+</main>

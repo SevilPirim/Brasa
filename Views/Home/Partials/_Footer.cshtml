@@ -1,0 +1,54 @@
+@model RestaurantInfoDto?
+<footer class="site-footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <partial name="Partials/_BrasaLogo" view-data='@new ViewDataDictionary(ViewData) { ["LogoVariant"] = "footer" }' />
+                <p style="color:var(--light-muted);max-width:44ch;margin:0 0 1rem;" data-footer-tagline data-i18n="footer.taglineFallback">
+                    @(Model?.Tagline ?? "Oak embers, honest cuts, unhurried nights.")
+                </p>
+                <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+                    <span class="open-pill" data-footer-open-badge>
+                        <span class="open-dot @(Model?.IsOpenNow == false ? "closed" : "")" data-footer-open-dot></span>
+                        <span data-footer-open-label>@(Model?.OpenStatusLabel ?? "Open now")</span>
+                    </span>
+                    <span style="font-size:0.84rem;color:var(--light-muted);" data-footer-hours>
+                        @(Model?.WorkingHours ?? "Open daily 12:00-00:00 (Kitchen closes 23:00)")
+                    </span>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="display-heading" style="font-size:1.35rem;margin-bottom:0.4rem;" data-i18n="footer.newsletterTitle">
+                    Hearth Dispatch &amp; First-Visit Gift
+                </h3>
+                <p style="margin:0;color:var(--light-muted);font-size:0.9rem;" data-i18n="footer.newsletterBody">
+                    Join for seasonal menu drops and receive a complimentary smoked dessert on your first visit.
+                </p>
+
+                <form id="newsletter-form" class="newsletter-form" novalidate>
+                    <input type="email" name="email" class="newsletter-input" required maxlength="160"
+                           data-i18n-placeholder="footer.emailPlaceholder"
+                           data-i18n-aria-label="footer.emailAria"
+                           placeholder="your@email.com" aria-label="Newsletter email" />
+                    <button type="submit" class="btn btn-fire" data-i18n="footer.subscribeBtn">Subscribe</button>
+                </form>
+                <div id="newsletter-feedback" aria-live="polite" style="margin-top:0.65rem;font-size:0.86rem;"></div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <span data-i18n="footer.rights">BRASA Open-Fire Dining. All rights reserved.</span>
+            <div style="display:flex;gap:1.2rem;">
+                <a href="#menu" data-i18n="nav.menu">Menu</a>
+                <a href="#reserve" data-i18n="nav.reserve">Reserve</a>
+                <a href="#contact" data-i18n="nav.contact">Contact</a>
+                <a href="/Admin" data-i18n="footer.adminLink">Admin Portal</a>
+            </div>
+        </div>
+
+        <div class="footer-giant-wrap" data-footer-word-wrap aria-hidden="true">
+            <span class="footer-giant-word" data-footer-giant-word>@(Model?.BrandName ?? "BRASA")</span>
+        </div>
+    </div>
+</footer>
